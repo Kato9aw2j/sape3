@@ -6474,14 +6474,14 @@ def _boton_menu_ra(
                 lw = 240
             else:
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
-                fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 12)
+                fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
                 ancho_texto_letra = sum(fuente_medida_letra.getlength(ch) for ch in texto.upper()) + 2 * (len(texto) - 1)
-                lw = int(ancho_texto_letra + 2 * 34)
-            lh = 64 if es_paso else 76
+                lw = int(ancho_texto_letra + 2 * 24)
+            lh = 64 if es_paso else 60
             x_marca = 32 if es_paso else lw / 2
-            y_marca = lh / 2 if es_paso else lh / 2 - 12
+            y_marca = lh / 2 if es_paso else lh / 2 - 10
             x_nombre_ini = 76 if es_paso else None
-            y_nombre = lh / 2 if es_paso else lh / 2 + 22
+            y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#00E5FF" if tema in ("neon", "morado", "neon_morado") else "#00FFFF")
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
             def _orbitron(tam, estilo):
@@ -6573,7 +6573,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(24 if es_paso else 18, "Bold")
+            fuente_brillo_letra = _orbitron(24 if es_paso else 14, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
@@ -6599,7 +6599,7 @@ def _boton_menu_ra(
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             fuente_nombre_tecla = (
                 ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
-                if es_paso else ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 12)
+                if es_paso else ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
             )
             texto_tecla = texto.upper()
             separacion = 1.5 if es_paso else 2
