@@ -6528,6 +6528,17 @@ def _boton_menu_ra(
             ImageDraw.Draw(mascara).polygon(_cortado(0, 0, lw - 1, lh - 1), fill=255)
             cuerpo = Image.composite(grad, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara)
             placa = Image.alpha_composite(placa, cuerpo)
+            # Brillo de vidrio: franja clara en la mitad alta de la tecla, que se desvanece hacia abajo.
+            brillo_alto = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            zona_brillo = max(1, int(lh * 0.5))
+            bd_brillo = ImageDraw.Draw(brillo_alto)
+            for yy in range(zona_brillo):
+                bd_brillo.line([(0, yy), (placa.size[0], yy)], fill=(255, 255, 255, int(60 * (1 - yy / zona_brillo) ** 2)))
+            placa = Image.alpha_composite(placa, Image.composite(brillo_alto, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            # Bisel: línea clara sobre el borde superior, como un filo de metal.
+            bisel = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            ImageDraw.Draw(bisel).line([(10, 1), (lw - 10, 1)], fill=(255, 255, 255, 120), width=1)
+            placa = Image.alpha_composite(placa, Image.composite(bisel, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             if cara == "activo":
                 iluminada = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 ImageDraw.Draw(iluminada).polygon(_cortado(0, 0, lw - 1, lh - 1), fill=((0, 229, 255, 60) if es_paso else (255, 200, 120, 170)))
