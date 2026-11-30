@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interfaz Sci-Fi Neón</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --neon-cyan: #00f3ff;
+        --neon-cyan-dim: rgba(0, 243, 255, 0.2);
+        --neon-orange: #ff8c00;
+        --neon-orange-dim: rgba(255, 140, 0, 0.2);
+        --bg-dark: #050505;
+        --panel-bg: #111;
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        background-color: var(--bg-dark);
+        background-image:
+            linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+        background-size: 30px 30px; /* Rejilla de fondo sutil */
+        font-family: 'Orbitron', sans-serif;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 40px;
+        gap: 40px;
+    }
+
+    /* --- CONTENEDOR PRINCIPAL --- */
+    .menu-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    /* --- BOTONES NIVEL 1 (Grandes) --- */
+    .btn-level-1 {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 20px 30px;
+        background: linear-gradient(180deg, #1a1a1a 0%, #000 100%);
+        border: 2px solid #333;
+        clip-path: polygon(
+            20px 0%, 100% 0%,
+            100% calc(100% - 20px), calc(100% - 20px) 100%,
+            0% 100%, 0% 20px
+        ); /* Corte de esquinas */
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .btn-level-1 .number {
+        font-size: 2.5rem;
+        font-weight: 900;
+        margin-right: 25px;
+        line-height: 1;
+    }
+
+    .btn-level-1 .text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        opacity: 0.8;
+    }
+
+    /* ESTADO ACTIVO (CIAN) */
+    .btn-level-1.active {
+        border-color: var(--neon-cyan);
+        box-shadow:
+            0 0 15px var(--neon-cyan-dim),
+            inset 0 0 20px var(--neon-cyan-dim);
+        background: linear-gradient(180deg, rgba(0, 243, 255, 0.1) 0%, #000 100%);
+    }
+    .btn-level-1.active .number,
+    .btn-level-1.active .text {
+        color: var(--neon-cyan);
+        text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    /* ESTADO INACTIVO (NARANJA) */
+    .btn-level-1.inactive {
+        border-color: var(--neon-orange);
+        box-shadow:
+            0 0 10px var(--neon-orange-dim),
+            inset 0 0 10px var(--neon-orange-dim);
+    }
+    .btn-level-1.inactive .number,
+    .btn-level-1.inactive .text {
+        color: var(--neon-orange);
+        text-shadow: 0 0 8px var(--neon-orange);
+    }
+
+    /* Hover effect */
+    .btn-level-1:hover {
+        transform: scale(1.02);
+        filter: brightness(1.2);
+    }
+
+    /* --- SEPARADOR --- */
+    .divider {
+        width: 100%;
+        height: 2px;
+        background: #333;
+        margin: 10px 0;
+        position: relative;
+    }
+    .divider::after {
+        content: 'RECURSOS';
+        position: absolute;
+        top: -10px;
+        left: 0;
+        background: var(--bg-dark);
+        padding-right: 10px;
+        color: #888;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+
+    /* --- BOTONES NIVEL 2 (Pequeños/Submenú) --- */
+    .submenu-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 200px; /* Más estrechos */
+        margin-top: 10px;
+    }
+
+    .btn-level-2 {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        background: #0a0a0a;
+        border: 2px solid #333;
+        clip-path: polygon(
+            10px 0%, 100% 0%,
+            100% calc(100% - 10px), calc(100% - 10px) 100%,
+            0% 100%, 0% 10px
+        );
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-level-2 .letter {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #555;
+        line-height: 1;
+    }
+
+    .btn-level-2 .subtext {
+        font-size: 0.7rem;
+        color: #555;
+        margin-top: 5px;
+        letter-spacing: 1px;
+    }
+
+    /* ESTADO ACTIVO (CIAN) SUBMENÚ */
+    .btn-level-2.active {
+        border-color: var(--neon-cyan);
+        box-shadow:
+            0 0 15px var(--neon-cyan-dim),
+            inset 0 0 15px var(--neon-cyan-dim);
+        background: linear-gradient(180deg, rgba(0, 243, 255, 0.15) 0%, #000 100%);
+    }
+    .btn-level-2.active .letter,
+    .btn-level-2.active .subtext {
+        color: var(--neon-cyan);
+        text-shadow: 0 0 10px var(--neon-cyan);
+    }
+</style>
+</head>
+<body>
+
+    <!-- MENÚ PRINCIPAL -->
+    <div class="menu-container">
+        <div class="btn-level-1 active">
+            <span class="number">01</span>
+            <span class="text">DATOS DEL EQUIPO</span>
+        </div>
+        <div class="btn-level-1 inactive">
+            <span class="number">02</span>
+            <span class="text">SELECCIÓN DE PRUEBAS</span>
+        </div>
+        <div class="btn-level-1 inactive">
+            <span class="number">03</span>
+            <span class="text">DIAGRAMAS DE BLOQUES</span>
+        </div>
+        <div class="btn-level-1 inactive">
+            <span class="number">04</span>
+            <span class="text">CAPTURA DE LECTURAS</span>
+        </div>
+    </div>
+
+    <!-- SEPARADOR -->
+    <div class="divider" style="max-width: 600px;"></div>
+
+    <!-- SUBMENÚ -->
+    <div class="submenu-container">
+        <div class="btn-level-2 active">
+            <span class="letter">A</span>
+            <span class="subtext">FORMATOS</span>
+        </div>
+        <div class="btn-level-2">
+            <span class="letter">B</span>
+            <span class="subtext">OPERACIÓN</span>
+        </div>
+        <div class="btn-level-2">
+            <span class="letter">C</span>
+            <span class="subtext">RESUMEN</span>
+        </div>
+    </div>
+
+</body>
+</html>
