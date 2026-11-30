@@ -6473,7 +6473,10 @@ def _boton_menu_ra(
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
                 lw = 300
             else:
-                lw = 190
+                # Ancho de la tecla ajustado al texto (más un margen a cada lado).
+                fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 12)
+                ancho_texto_letra = sum(fuente_medida_letra.getlength(ch) for ch in texto.upper()) + 2 * (len(texto) - 1)
+                lw = int(ancho_texto_letra + 2 * 34)
             lh = 80 if es_paso else 76
             x_marca = 40 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 12
