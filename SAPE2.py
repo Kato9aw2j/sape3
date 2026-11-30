@@ -6471,7 +6471,7 @@ def _boton_menu_ra(
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
-                lw = 262
+                lw = 300
             else:
                 lw = 190
             lh = 80 if es_paso else 76
@@ -6570,7 +6570,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(30 if es_paso else 36, "Bold")
+            fuente_brillo_letra = _orbitron(30 if es_paso else 18, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
@@ -6588,10 +6588,6 @@ def _boton_menu_ra(
                 placa = Image.alpha_composite(placa, aura)
             # Letra y nombre van dentro de la imagen, para que se inclinen con la tecla.
             # Texto en capas transparentes para que no deje cuadros de color detrás.
-            if es_paso:
-                chip = Image.new("RGBA", placa.size, (0, 0, 0, 0))
-                ImageDraw.Draw(chip).rounded_rectangle((x_marca - 30, y_marca - 26, x_marca + 30, y_marca + 26), radius=4, fill=(0, 0, 0, 170))
-                placa = Image.alpha_composite(placa, chip)
             capa_texto = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(capa_texto).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
