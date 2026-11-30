@@ -6625,13 +6625,17 @@ def _boton_menu_ra(
                     w_p + k * tilt_y * w_p, k * tilt_x * h_p,
                 )
                 placa = placa.transform(placa.size, Image.QUAD, esquinas, resample=Image.BICUBIC)
-            if activa_paso:
-                # Aura cian que brilla por fuera de la tecla activa (late con el pulso).
+            if marca:
+                # Aura de neón por fuera de cada tecla: cian en la activa (y late), color de la tecla en las demás.
                 pad_aura = 14
                 pulso_aura = (math.sin(estado.get("fase", 0.0)) + 1) / 2
                 aura = Image.new("RGBA", (lw + 4 + 2 * pad_aura, lh + 14 + 2 * pad_aura), (0, 0, 0, 0))
                 puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
-                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=(0, 229, 255, int(200 + 55 * pulso_aura)), width=6)
+                if activa_paso:
+                    color_aura, alfa_aura = (0, 229, 255), int(200 + 55 * pulso_aura)
+                else:
+                    color_aura, alfa_aura = cor_neon, 150
+                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=color_aura + (alfa_aura,), width=6)
                 aura = aura.filter(ImageFilter.GaussianBlur(5))
                 aura = Image.alpha_composite(aura, aura)
                 foto_aura = ImageTk.PhotoImage(aura)
