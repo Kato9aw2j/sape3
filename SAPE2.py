@@ -6586,7 +6586,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(24 if es_paso else 28, "Bold")
+            fuente_brillo_letra = _orbitron(32 if es_paso else 28, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
@@ -6617,11 +6617,11 @@ def _boton_menu_ra(
             )
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             fuente_nombre_tecla = (
-                ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
+                _orbitron(9, "Bold")
                 if es_paso else ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
             )
             texto_tecla = texto.upper()
-            separacion = 1.5 if es_paso else 2
+            separacion = 1 if es_paso else 2
             ancho_nombre = sum(fuente_nombre_tecla.getlength(ch) for ch in texto_tecla) + separacion * (len(texto_tecla) - 1)
             x_nombre = x_nombre_ini if es_paso else lw / 2 - ancho_nombre / 2
             for ch in texto_tecla:
