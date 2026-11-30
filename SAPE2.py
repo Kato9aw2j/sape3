@@ -6634,9 +6634,10 @@ def _boton_menu_ra(
                 if activa_paso:
                     color_aura, alfa_aura = (0, 229, 255), int(200 + 55 * pulso_aura)
                 else:
-                    color_aura, alfa_aura = cor_neon, 150
-                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=color_aura + (alfa_aura,), width=6)
-                aura = aura.filter(ImageFilter.GaussianBlur(5))
+                    color_aura, alfa_aura = cor_neon, 255
+                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=color_aura + (alfa_aura,), width=8)
+                aura = aura.filter(ImageFilter.GaussianBlur(4))
+                aura = Image.alpha_composite(aura, aura)
                 aura = Image.alpha_composite(aura, aura)
                 foto_aura = ImageTk.PhotoImage(aura)
                 estado["foto_aura"] = foto_aura
