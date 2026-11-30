@@ -7090,7 +7090,7 @@ class AppSAPE(tk.Tk):
         )
         self.canvas.create_text(
             center_x, y_pos(345),
-            text='"Diagnóstico De Transformadores De Potencia\nE Instrumentales"',
+            text='"Diagnóstico de Pruebas al Equipo\nEléctrico Primario"',
             font=self.f_lema, fill=VERDE_CYAN, justify="center", tags=tags
         )
 
