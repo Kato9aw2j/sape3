@@ -6241,7 +6241,7 @@ def _boton_menu_ra(
     from PIL import Image, ImageDraw, ImageTk
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
-    alto_tecla = (104 if str(marca).isdigit() else 84) if marca else 58
+    alto_tecla = (92 if str(marca).isdigit() else 84) if marca else 58
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else (255, 140, 0)
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
@@ -6625,6 +6625,18 @@ def _boton_menu_ra(
                     w_p + k * tilt_y * w_p, k * tilt_x * h_p,
                 )
                 placa = placa.transform(placa.size, Image.QUAD, esquinas, resample=Image.BICUBIC)
+            if activa_paso:
+                # Aura cian que brilla por fuera de la tecla activa (late con el pulso).
+                pad_aura = 14
+                pulso_aura = (math.sin(estado.get("fase", 0.0)) + 1) / 2
+                aura = Image.new("RGBA", (lw + 4 + 2 * pad_aura, lh + 14 + 2 * pad_aura), (0, 0, 0, 0))
+                puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
+                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=(0, 229, 255, int(200 + 55 * pulso_aura)), width=6)
+                aura = aura.filter(ImageFilter.GaussianBlur(5))
+                aura = Image.alpha_composite(aura, aura)
+                foto_aura = ImageTk.PhotoImage(aura)
+                estado["foto_aura"] = foto_aura
+                lienzo.create_image(14 - pad_aura, centro - lh / 2 + y_extra - pad_aura, image=foto_aura, anchor="nw")
             foto_letra = ImageTk.PhotoImage(placa)
             estado["foto_letra"] = foto_letra
             x_placa = 14
