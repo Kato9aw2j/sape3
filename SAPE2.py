@@ -6635,10 +6635,20 @@ def _boton_menu_ra(
                     color_aura, alfa_aura = (0, 229, 255), int(200 + 55 * pulso_aura)
                 else:
                     color_aura, alfa_aura = cor_neon, 255
-                ImageDraw.Draw(aura).line(puntos_aura + [puntos_aura[0]], fill=color_aura + (alfa_aura,), width=8)
-                aura = aura.filter(ImageFilter.GaussianBlur(4))
-                aura = Image.alpha_composite(aura, aura)
-                aura = Image.alpha_composite(aura, aura)
+                cerrado_aura = puntos_aura + [puntos_aura[0]]
+                # Neón en capas: resplandor ancho de color, tubo más firme y un núcleo casi blanco.
+                bloom = Image.new("RGBA", aura.size, (0, 0, 0, 0))
+                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=12)
+                bloom = bloom.filter(ImageFilter.GaussianBlur(7))
+                bloom = Image.alpha_composite(bloom, bloom)
+                tubo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
+                ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=4)
+                tubo = tubo.filter(ImageFilter.GaussianBlur(1.5))
+                nucleo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
+                claro = tuple(int(c + (255 - c) * 0.75) for c in color_aura)
+                ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=2)
+                aura = Image.alpha_composite(bloom, tubo)
+                aura = Image.alpha_composite(aura, nucleo)
                 foto_aura = ImageTk.PhotoImage(aura)
                 estado["foto_aura"] = foto_aura
                 lienzo.create_image(14 - pad_aura, centro - lh / 2 + y_extra - pad_aura, image=foto_aura, anchor="nw")
