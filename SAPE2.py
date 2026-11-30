@@ -6574,7 +6574,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(24 if es_paso else 14, "Bold")
+            fuente_brillo_letra = _orbitron(24 if es_paso else 28, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
