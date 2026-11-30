@@ -6471,16 +6471,16 @@ def _boton_menu_ra(
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
-                lw = 300
+                lw = 240
             else:
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
                 fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 12)
                 ancho_texto_letra = sum(fuente_medida_letra.getlength(ch) for ch in texto.upper()) + 2 * (len(texto) - 1)
                 lw = int(ancho_texto_letra + 2 * 34)
-            lh = 80 if es_paso else 76
-            x_marca = 40 if es_paso else lw / 2
+            lh = 64 if es_paso else 76
+            x_marca = 32 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 12
-            x_nombre_ini = 96 if es_paso else None
+            x_nombre_ini = 76 if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 22
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#00E5FF" if tema in ("neon", "morado", "neon_morado") else "#00FFFF")
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
@@ -6573,7 +6573,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(30 if es_paso else 18, "Bold")
+            fuente_brillo_letra = _orbitron(24 if es_paso else 18, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
