@@ -6610,7 +6610,7 @@ def _boton_menu_ra(
             for ch in texto_tecla:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_nombre), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else (255, 218, 168, 255)) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else (255, 218, 168, 255))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
                 x_nombre += fuente_nombre_tecla.getlength(ch) + separacion
             placa = Image.alpha_composite(placa, capa_texto)
