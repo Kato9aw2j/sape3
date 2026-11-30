@@ -6241,7 +6241,7 @@ def _boton_menu_ra(
     from PIL import Image, ImageDraw, ImageTk
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
-    alto_tecla = (80 if str(marca).isdigit() else 84) if marca else 58
+    alto_tecla = (112 if str(marca).isdigit() else 96) if marca else 58
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else (255, 140, 0)
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
@@ -6627,7 +6627,7 @@ def _boton_menu_ra(
                 placa = placa.transform(placa.size, Image.QUAD, esquinas, resample=Image.BICUBIC)
             if marca:
                 # Aura de neón por fuera de cada tecla: cian en la activa (y late), color de la tecla en las demás.
-                pad_aura = 14
+                pad_aura = 20
                 pulso_aura = (math.sin(estado.get("fase", 0.0)) + 1) / 2
                 aura = Image.new("RGBA", (lw + 4 + 2 * pad_aura, lh + 14 + 2 * pad_aura), (0, 0, 0, 0))
                 puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
@@ -6638,15 +6638,15 @@ def _boton_menu_ra(
                 cerrado_aura = puntos_aura + [puntos_aura[0]]
                 # Neón en capas: resplandor ancho de color, tubo más firme y un núcleo casi blanco.
                 bloom = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=12)
-                bloom = bloom.filter(ImageFilter.GaussianBlur(7))
+                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=16)
+                bloom = bloom.filter(ImageFilter.GaussianBlur(9))
                 bloom = Image.alpha_composite(bloom, bloom)
                 tubo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
                 ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=4)
                 tubo = tubo.filter(ImageFilter.GaussianBlur(1.5))
                 nucleo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                claro = tuple(int(c + (255 - c) * 0.75) for c in color_aura)
-                ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=2)
+                claro = tuple(int(c + (255 - c) * 0.85) for c in color_aura)
+                ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=3)
                 aura = Image.alpha_composite(bloom, tubo)
                 aura = Image.alpha_composite(aura, nucleo)
                 foto_aura = ImageTk.PhotoImage(aura)
