@@ -6547,8 +6547,8 @@ def _boton_menu_ra(
             ld = ImageDraw.Draw(lineas)
             for yy in range(0, placa.size[1], 4):
                 ld.line([(0, yy), (placa.size[0], yy)], fill=cor_neon + (16,))
-            if not es_paso:
-                placa = Image.alpha_composite(placa, Image.composite(lineas, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            # Líneas finas de detalle (como en la referencia) también en los pasos 01-04.
+            placa = Image.alpha_composite(placa, Image.composite(lineas, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             # Luz diagonal en la esquina superior derecha y líneas verticales internas.
             luz = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(luz).polygon([(lw - 44, 0), (lw, 0), (lw, 30)], fill=cor_neon + (60,))
