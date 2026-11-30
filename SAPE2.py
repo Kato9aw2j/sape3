@@ -6476,7 +6476,8 @@ def _boton_menu_ra(
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
                 fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
                 ancho_texto_letra = sum(fuente_medida_letra.getlength(ch) for ch in texto.upper()) + 2 * (len(texto) - 1)
-                lw = int(ancho_texto_letra + 2 * 24)
+                # Todas las letras miden lo mismo: ancho fijo, o más si el texto no cabe.
+                lw = max(130, int(ancho_texto_letra + 2 * 24))
             lh = 64 if es_paso else 60
             x_marca = 32 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 10
@@ -6504,7 +6505,7 @@ def _boton_menu_ra(
                 cor_borde_tecla, cor_resplandor_tecla = (0, 229, 255), (0, 229, 255)
                 color_letra = "#00E5FF"
             y_extra = 0
-            ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 4)
+            ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
             corte = 22 if es_paso else 14
 
             def _cortado(x0, y0, x1, y1, c=corte):
@@ -6515,8 +6516,8 @@ def _boton_menu_ra(
 
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
-            off_pared = 12 if es_paso else 4
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else (0, 0, 0, 255))) if es_paso else (0, 40, 44, 255))
+            off_pared = 12 if es_paso else 8
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else (0, 0, 0, 255))) if es_paso else (0, 52, 58, 255))
             grad = Image.new("RGBA", placa.size, (0, 0, 0, 255))
             gd = ImageDraw.Draw(grad)
             for yy in range(placa.size[1]):
