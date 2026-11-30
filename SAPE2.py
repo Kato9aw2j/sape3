@@ -6241,7 +6241,7 @@ def _boton_menu_ra(
     from PIL import Image, ImageDraw, ImageTk
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
-    alto_tecla = (112 if str(marca).isdigit() else 96) if marca else 58
+    alto_tecla = (90 if str(marca).isdigit() else 78) if marca else 58
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else (255, 140, 0)
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
