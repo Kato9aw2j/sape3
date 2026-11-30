@@ -6552,8 +6552,9 @@ def _boton_menu_ra(
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 marco_int = _cortado(6, 6, lw - 7, lh - 7, 16)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
-                ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=(255, 140, 0, 220), width=2)
-                ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=(255, 140, 0, 220), width=2)
+                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else (255, 140, 0, 220)
+                ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
+                ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).polygon([(lw - 56, 0), (lw, 0), (lw, 56)], fill=(0, 229, 255, 40))
                 placa = Image.alpha_composite(placa, Image.composite(interior, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             # Resplandor y borde cian.
