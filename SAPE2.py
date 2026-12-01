@@ -6242,10 +6242,10 @@ def _boton_menu_ra(
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
     alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
-    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else (255, 140, 0))
+    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 140, 0)))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
-        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
+        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
     )
     if marca:
         fondo = "#000000"  # Fondo negro detrás de las teclas A, B y C.
@@ -6483,7 +6483,7 @@ def _boton_menu_ra(
             y_marca = lh / 2 if es_paso else lh / 2 - 10
             x_nombre_ini = 76 if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
-            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else "#00FFFF"))))
+            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
             def _orbitron(tam, estilo):
                 ruta = Path(__file__).with_name("fonts") / "Orbitron.ttf"
@@ -6502,10 +6502,10 @@ def _boton_menu_ra(
             pres_paso = es_paso and cara in ("hundido", "activo_hundido")
             activa_paso = es_paso and cara in ("activo", "activo_hundido")
             # Color del paso activo: cian en RA y FP, morado en TTR.
-            color_activo = (0, 229, 255)
+            color_activo = (96, 165, 250) if tema == "azul" else (0, 229, 255)
             if activa_paso:
                 cor_borde_tecla, cor_resplandor_tecla = color_activo, color_activo
-                color_letra = "#00E5FF"
+                color_letra = "#60A5FA" if tema == "azul" else "#00E5FF"
             y_extra = 0
             ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
             corte = 22 if es_paso else 14
@@ -6519,7 +6519,7 @@ def _boton_menu_ra(
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (110, 48, 8, 255)))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=(((30, 58, 138, 255) if tema == "azul" else (0, 77, 85, 255)) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema == "azul" else (110, 48, 8, 255))))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
             grad = Image.new("RGBA", placa.size, (0, 0, 0, 255))
             gd = ImageDraw.Draw(grad)
             for yy in range(placa.size[1]):
@@ -6565,7 +6565,7 @@ def _boton_menu_ra(
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 marco_int = _cortado(6, 6, lw - 7, lh - 7, 16)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
-                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else (255, 140, 0, 220))
+                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else (255, 140, 0, 220)))
                 ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).polygon([(lw - 56, 0), (lw, 0), (lw, 56)], fill=(0, 229, 255, 40))
@@ -6629,7 +6629,7 @@ def _boton_menu_ra(
             for ch in texto_tecla:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_nombre), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else (255, 218, 168, 255)))) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else (255, 218, 168, 255))))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
                 x_nombre += fuente_nombre_tecla.getlength(ch) + separacion
             placa = Image.alpha_composite(placa, capa_texto)
@@ -8596,7 +8596,7 @@ class AppSAPE(tk.Tk):
                 text=self._nota_criterio_ra(prueba),
                 bg="#F8FAFC", fg="#475569",
                 font=("Segoe UI", 10),
-                justify="left", anchor="w", wraplength=860,
+                justify="left", anchor="w", wraplength=760,
             ).pack(anchor="w", pady=(0, 6))
 
             barra = ctk.CTkFrame(contenido, fg_color="#F1F5F9", corner_radius=10)
@@ -9306,7 +9306,7 @@ class AppSAPE(tk.Tk):
         etiqueta_nota = tk.Label(
             pie, text=nota, bg="#FAFBFC", fg="#64748B",
             font=("Segoe UI", 9, "italic"),
-            wraplength=860, justify="left", anchor="w",
+            wraplength=760, justify="left", anchor="w",
         )
         etiqueta_nota.pack(fill="x", padx=24, pady=16)
 
@@ -11749,6 +11749,16 @@ class AppSAPE(tk.Tk):
         visor.lift()
         visor.focus_force()
         return visor
+
+    def abrir_prueba_iexc(self):
+        """Corriente de excitación (ST-CT-003). Azul en todo el módulo."""
+        ventana = tk.Toplevel(self)
+        ventana.title("[ S. A. P. E. ]  Corriente de Excitación (IEXC)")
+        ventana.iconbitmap(str(APP_ICON_PATH))
+        ventana.geometry("1200x800")
+        ventana.minsize(1000, 600)
+        _armar_iexc(ventana)
+        return ventana
 
     def abrir_prueba_ttr(self):
         """Relación de transformación (ST-CT-007). Morado en todo el módulo."""
@@ -14652,7 +14662,7 @@ class AppSAPE(tk.Tk):
         etiqueta_nota = tk.Label(
             pie, text=self._nota_tabla_fp(), bg="#FAFBFC", fg="#64748B",
             font=("Segoe UI", 9, "italic"),
-            wraplength=860, justify="left", anchor="w",
+            wraplength=760, justify="left", anchor="w",
         )
         etiqueta_nota.pack(fill="x", padx=24, pady=16)
 
@@ -17903,6 +17913,646 @@ def _guardar_lecturas_fp(lecturas):
     return True
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# Corriente de excitación (ST-CT-003). Mismo esquema que TTR, en azul.
+# ═══════════════════════════════════════════════════════════════════════════
+IEXC_AZUL = "#2563EB"
+IEXC_AZUL_OSCURO = "#1E3A8A"
+IEXC_AZUL_CLARO = "#93C5FD"
+IEXC_FONDO = "#F8FAFC"
+IEXC_TEXTO = "#1A202C"
+IEXC_GRIS = "#596573"
+IEXC_TOLERANCIA = 5.0
+IEXC_PASOS = (
+    ("01", "DATOS DEL EQUIPO"),
+    ("02", "SELECCIÓN DE PRUEBA"),
+    ("03", "DIAGRAMA DE CONEXIÓN"),
+    ("04", "CAPTURA DE LECTURAS"),
+)
+IEXC_ANEXOS = (
+    ("A", "FORMATOS"),
+    ("B", "DESMAGNETIZACIÓN"),
+    ("C", "RESUMEN"),
+)
+IEXC_TITULOS = {
+    1: ("Datos del equipo", "Placa del transformador y condiciones de la prueba."),
+    2: ("Selección de prueba", "Elija la fase a medir: directa e inversa."),
+    3: ("Diagrama de conexión", "Terminales a energizar, medir y aterrizar."),
+    4: ("Captura de lecturas", "Corriente de excitación por tap, en mA."),
+    "A": ("Formato de datos (Anexo A)", "Registro de la prueba según ST-CT-003."),
+    "B": ("Desmagnetización (Anexo B)", "Antes de medir, desmagnetice el núcleo si es necesario."),
+    "C": ("Resumen (Anexo C)", "Resumen del procedimiento ST-CT-003."),
+}
+CONEXIONES_IEXC = ("Monofásico", "Estrella", "Delta")
+# Pares (directa, inversa) por fase, según las figuras 3 a 5 del ST-CT-003.
+# Cada prueba: (tipo, terminal a energizar, terminal de medición, etiqueta).
+PRUEBAS_IEXC = {
+    "Monofásico": (
+        (("Directa", "H1", "H2", "H1-H2"), ("Inversa", "H2", "H1", "H2-H1")),
+    ),
+    "Estrella": (
+        (("Directa", "H1", "H0", "H1-H0"), ("Inversa", "H0", "H1", "H0-H1")),
+        (("Directa", "H2", "H0", "H2-H0"), ("Inversa", "H0", "H2", "H0-H2")),
+        (("Directa", "H3", "H0", "H3-H0"), ("Inversa", "H0", "H3", "H0-H3")),
+    ),
+    "Delta": (
+        (("Directa", "H1", "H2", "H1-H2"), ("Inversa", "H2", "H1", "H2-H1")),
+        (("Directa", "H2", "H3", "H2-H3"), ("Inversa", "H3", "H2", "H3-H2")),
+        (("Directa", "H3", "H1", "H3-H1"), ("Inversa", "H1", "H3", "H1-H3")),
+    ),
+}
+TERMINALES_IEXC = {
+    "Monofásico": ("H1", "H2"),
+    "Estrella": ("H0", "H1", "H2", "H3"),
+    "Delta": ("H1", "H2", "H3"),
+}
+RUTA_LECTURAS_IEXC = Path(__file__).with_name("lecturas_iexc.json")
+
+
+def _numero_iexc(texto):
+    try:
+        return float(str(texto).replace(",", ".").strip())
+    except ValueError:
+        return None
+
+
+def _dictamen_iexc(directa, inversa, servicio):
+    """Devuelve (dictamen, color, diferencia). Tolerancia ±5 % del ST-CT-003."""
+    if not directa:
+        return "", IEXC_GRIS, ""
+    difs = []
+    if inversa is not None:
+        difs.append((inversa - directa) / directa * 100)
+    dif_servicio = (directa - servicio) / servicio * 100 if servicio else None
+    if dif_servicio is not None:
+        difs.append(dif_servicio)
+    if not difs:
+        return "", IEXC_GRIS, ""
+    principal = dif_servicio if dif_servicio is not None else difs[0]
+    if max(abs(d) for d in difs) <= IEXC_TOLERANCIA:
+        dictamen, color = "Aceptado", "#15803D"
+    else:
+        dictamen, color = "Investigar", "#B91C1C"
+    return dictamen, color, f"{principal:+.1f} %"
+
+
+def _armar_iexc(ventana):
+    """Construye el módulo de corriente de excitación dentro de `ventana`."""
+    ventana.configure(bg=IEXC_FONDO)
+
+    def texto(valor=""):
+        return tk.StringVar(ventana, value=valor)
+
+    datos = {
+        "tipo_equipo": texto("Transformador"),
+        "fases": texto("Trifásico"),
+        "conexion": texto("Estrella"),
+        "gerencia": texto(),
+        "subarea": texto(),
+        "subestacion": texto(),
+        "nomenclatura": texto(),
+        "marca": texto(),
+        "serie": texto(),
+        "mva": texto(),
+        "kv_at": texto(),
+        "kv_bt": texto(),
+        "pz": texto(),
+        "taps": texto("5"),
+        "kv_prueba": texto("10"),
+        "orden_trabajo": texto(),
+        "fecha": texto(datetime.now().strftime("%d/%m/%Y")),
+        "causa": texto("Mantenimiento"),
+        "modelo": texto(),
+        "calibracion": texto(),
+        "temp_ambiente": texto(),
+        "humedad": texto(),
+        "temp_aceite": texto(),
+        "temp_devanado": texto(),
+        "clima": texto("Soleado"),
+        "aceptacion": texto("Aceptado"),
+        "realizo": texto(),
+        "reviso": texto(),
+        "aprobo": texto(),
+        "observaciones": texto(),
+    }
+    seleccion = tk.IntVar(ventana, value=0)
+    lecturas = {}
+    vistas = {}
+    trazados = set()
+    botones = []
+
+    def campo_lectura(par, tap, clave):
+        llave = (par, tap, clave)
+        if llave not in lecturas:
+            lecturas[llave] = texto()
+        return lecturas[llave]
+
+    def pares():
+        return PRUEBAS_IEXC.get(datos["conexion"].get(), PRUEBAS_IEXC["Estrella"])
+
+    def par_actual():
+        return max(0, min(seleccion.get(), len(pares()) - 1))
+
+    def cantidad_taps():
+        try:
+            return max(1, min(33, int(datos["taps"].get())))
+        except ValueError:
+            return 5
+
+    def evaluar(par, tap):
+        return _dictamen_iexc(
+            _numero_iexc(campo_lectura(par, tap, "dir").get()),
+            _numero_iexc(campo_lectura(par, tap, "inv").get()),
+            _numero_iexc(campo_lectura(par, tap, "ps").get()),
+        )
+
+    def refrescar(par, tap):
+        vista = vistas.get((par, tap))
+        if vista is None:
+            return
+        dictamen, color, dif = evaluar(par, tap)
+        var_dif, var_dic, etiqueta = vista
+        var_dif.set(dif)
+        var_dic.set(dictamen)
+        try:
+            etiqueta.configure(fg=color)
+        except tk.TclError:
+            pass
+
+    def vigilar(par, tap):
+        for clave in ("dir", "inv", "ps"):
+            llave = (par, tap, clave)
+            if llave in trazados:
+                continue
+            campo_lectura(par, tap, clave).trace_add(
+                "write", lambda *_, p=par, t=tap: refrescar(p, t),
+            )
+            trazados.add(llave)
+
+    # ── Barra lateral con los pasos 01-04 y los anexos A, B y C ──────────
+    panel = tk.Frame(ventana, bg="#000000", width=320)
+    panel.pack(side="left", fill="y")
+    panel.pack_propagate(False)
+    tk.Label(
+        panel, text="[ S.A.P.E. ]", bg="#000000", fg="#60A5FA",
+        font=("Consolas", 16, "bold"),
+    ).pack(pady=(20, 2))
+    tk.Label(
+        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#93C5FD",
+        font=("Segoe UI", 11, "bold"),
+    ).pack()
+    tk.Label(
+        panel, text="IEXC · ST-CT-003 Rev. 1", bg="#000000", fg="#596573",
+        font=("Consolas", 9),
+    ).pack(pady=(2, 14))
+    contenido = tk.Frame(ventana, bg=IEXC_FONDO)
+    contenido.pack(side="left", fill="both", expand=True)
+    barra_iexc = tk.Scrollbar(contenido, orient="vertical")
+    barra_iexc.pack(side="right", fill="y")
+    puerto = tk.Canvas(contenido, bg=IEXC_FONDO, highlightthickness=0, bd=0, yscrollcommand=barra_iexc.set)
+    puerto.pack(side="left", fill="both", expand=True)
+    barra_iexc.configure(command=puerto.yview)
+    interior = tk.Frame(puerto, bg=IEXC_FONDO)
+    ventana_interior = puerto.create_window((0, 0), window=interior, anchor="nw")
+
+    def ajustar_interior(_evento=None):
+        try:
+            puerto.itemconfigure(ventana_interior, width=puerto.winfo_width())
+            puerto.configure(scrollregion=(0, 0, puerto.winfo_width(), interior.winfo_reqheight()))
+        except tk.TclError:
+            pass
+
+    interior.bind("<Configure>", ajustar_interior)
+    puerto.bind("<Configure>", ajustar_interior)
+
+    def rueda_iexc(evento):
+        if not getattr(evento, "delta", 0):
+            return
+        try:
+            if interior.winfo_reqheight() > puerto.winfo_height():
+                puerto.yview_scroll(-1 if evento.delta > 0 else 1, "units")
+        except tk.TclError:
+            pass
+
+    ventana.bind("<MouseWheel>", rueda_iexc)
+
+    def titulo_lateral(texto_titulo):
+        fila = tk.Frame(panel, bg="#000000")
+        fila.pack(fill="x", padx=25, pady=(12, 8))
+        tk.Label(
+            fila, text=texto_titulo, bg="#000000", fg="#93C5FD",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left")
+        tk.Frame(fila, bg="#334155", height=1).pack(
+            side="left", fill="x", expand=True, padx=(10, 0),
+        )
+
+    titulo_lateral("PROCESO DE PRUEBA")
+    for indice, (marca, nombre) in enumerate(IEXC_PASOS, start=1):
+        botones.append(_boton_menu_ra(
+            panel, nombre, lambda n=indice: mostrar(n),
+            marca=marca, tema="azul", fondo="#000000",
+        ))
+    titulo_lateral("RECURSOS")
+    for marca, nombre in IEXC_ANEXOS:
+        _boton_menu_ra(
+            panel, nombre, lambda m=marca: mostrar(m),
+            marca=marca, tema="azul", fondo="#000000",
+        )
+
+    # ── Contenido de cada paso ───────────────────────────────────────────
+    def encabezado(cuerpo, insignia, titulo, subtitulo):
+        fila = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        fila.pack(fill="x", pady=(0, 14))
+        izquierda = tk.Frame(fila, bg=IEXC_FONDO)
+        izquierda.pack(side="left", fill="x", expand=True)
+        tk.Label(
+            izquierda, text=titulo, bg=IEXC_FONDO, fg=IEXC_TEXTO,
+            font=("Segoe UI", 24, "bold"),
+        ).pack(anchor="w")
+        tk.Label(
+            izquierda, text=subtitulo, bg=IEXC_FONDO, fg=IEXC_GRIS,
+            font=("Segoe UI", 10),
+        ).pack(anchor="w")
+        tk.Label(
+            fila, text=insignia, bg=IEXC_AZUL, fg="#FFFFFF",
+            font=("Consolas", 16, "bold"), padx=12, pady=6,
+        ).pack(side="right", anchor="n")
+
+    def paso_datos(cuerpo):
+        secciones = (
+            ("IDENTIFICACIÓN", (
+                ("Tipo de equipo", "tipo_equipo", ("Transformador", "Autotransformador", "Reactor")),
+                ("Fases", "fases", ("Trifásico", "Monofásico")),
+                ("Conexión", "conexion", CONEXIONES_IEXC),
+                ("Gerencia", "gerencia", None),
+                ("Subárea", "subarea", None),
+                ("Subestación", "subestacion", None),
+                ("Nomenclatura", "nomenclatura", None),
+                ("Marca", "marca", None),
+                ("No. de serie", "serie", None),
+            )),
+            ("DATOS TÉCNICOS", (
+                ("MVA", "mva", None),
+                ("kV nominal A.T.", "kv_at", None),
+                ("kV nominal B.T.", "kv_bt", None),
+                ("%Z", "pz", None),
+                ("No. de taps", "taps", None),
+                ("kV de prueba", "kv_prueba", None),
+            )),
+            ("ORDEN Y CAUSA", (
+                ("Orden de trabajo", "orden_trabajo", None),
+                ("Fecha", "fecha", None),
+                ("Causa", "causa", ("Mantenimiento", "Puesta en servicio", "Salida o disparo")),
+            )),
+            ("EQUIPO DE PRUEBA", (
+                ("Modelo", "modelo", None),
+                ("Calibración", "calibracion", None),
+            )),
+            ("CONDICIONES", (
+                ("Temp. ambiente (°C)", "temp_ambiente", None),
+                ("Humedad relativa (%)", "humedad", None),
+                ("Temp. aceite (°C)", "temp_aceite", None),
+                ("Temp. devanado (°C)", "temp_devanado", None),
+                ("Clima", "clima", ("Soleado", "Nublado", "Lluvia")),
+            )),
+        )
+        grid = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        grid.pack(fill="x")
+        grid.columnconfigure(0, weight=1)
+        grid.columnconfigure(1, weight=1)
+        fila = 0
+        for titulo_sec, campos in secciones:
+            tk.Label(
+                grid, text=titulo_sec, bg=IEXC_FONDO, fg=IEXC_AZUL,
+                font=("Segoe UI", 10, "bold"),
+            ).grid(row=fila, column=0, columnspan=2, sticky="w", pady=(12, 4))
+            fila += 1
+            for i, (etiqueta, clave, opciones) in enumerate(campos):
+                celda = tk.Frame(grid, bg=IEXC_FONDO)
+                celda.grid(
+                    row=fila + i // 2, column=i % 2, sticky="ew",
+                    padx=(0, 16), pady=3,
+                )
+                tk.Label(
+                    celda, text=etiqueta, bg=IEXC_FONDO, fg=IEXC_GRIS,
+                    font=("Segoe UI", 9, "bold"),
+                ).pack(anchor="w")
+                if opciones:
+                    ttk.Combobox(
+                        celda, textvariable=datos[clave], values=opciones,
+                        state="readonly", font=("Segoe UI", 10),
+                    ).pack(fill="x", ipady=3)
+                else:
+                    tk.Entry(
+                        celda, textvariable=datos[clave], bg="#FFFFFF",
+                        fg=IEXC_TEXTO, insertbackground=IEXC_TEXTO,
+                        relief="solid", bd=1, font=("Segoe UI", 10),
+                    ).pack(fill="x", ipady=4)
+            fila += (len(campos) + 1) // 2
+
+    def paso_seleccion(cuerpo):
+        tk.Label(
+            cuerpo,
+            text=(
+                f"Conexión: {datos['conexion'].get()}. Elija la fase a medir; "
+                "cada fase tiene prueba directa e inversa."
+            ),
+            bg=IEXC_FONDO, fg=IEXC_TEXTO, font=("Segoe UI", 11),
+        ).pack(anchor="w", pady=(0, 8))
+        for indice, (directa, inversa) in enumerate(pares()):
+            tarjeta = tk.Frame(
+                cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1",
+                highlightthickness=1,
+            )
+            tarjeta.pack(fill="x", pady=6)
+            tk.Radiobutton(
+                tarjeta, text=f"Fase {chr(65 + indice)}", variable=seleccion,
+                value=indice, bg="#FFFFFF", fg=IEXC_TEXTO,
+                activebackground="#FFFFFF", selectcolor=IEXC_AZUL_CLARO,
+                font=("Segoe UI", 11, "bold"),
+            ).pack(anchor="w", padx=12, pady=(8, 2))
+            tk.Label(
+                tarjeta,
+                text=f"Directa: energizar {directa[1]} · medir {directa[2]} · {directa[3]}",
+                bg="#FFFFFF", fg=IEXC_GRIS, font=("Consolas", 10),
+            ).pack(anchor="w", padx=36)
+            tk.Label(
+                tarjeta,
+                text=f"Inversa: energizar {inversa[1]} · medir {inversa[2]} · {inversa[3]}",
+                bg="#FFFFFF", fg=IEXC_GRIS, font=("Consolas", 10),
+            ).pack(anchor="w", padx=36, pady=(0, 8))
+        tk.Label(
+            cuerpo,
+            text=(
+                "Prueba a 10 kV, 60 Hz. Terminal HV energiza; terminal LV roja mide; "
+                "terminal LV azul aterriza. Los devanados no medidos quedan flotados."
+            ),
+            bg=IEXC_FONDO, fg=IEXC_GRIS, font=("Segoe UI", 9),
+            wraplength=760, justify="left",
+        ).pack(anchor="w", pady=(10, 0))
+
+    def paso_diagrama(cuerpo):
+        indice = par_actual()
+        directa, inversa = pares()[indice]
+        conexion = datos["conexion"].get()
+        lienzo = tk.Canvas(
+            cuerpo, width=760, height=360, bg="#FFFFFF",
+            highlightthickness=1, highlightbackground="#CBD5E1",
+        )
+        lienzo.pack(anchor="w")
+        lienzo.create_rectangle(170, 150, 590, 270, outline=IEXC_AZUL_OSCURO, width=3, fill="#EFF6FF")
+        lienzo.create_text(
+            380, 210, text=f"Devanado de A.T.\n{conexion} · Fase {chr(65 + indice)}",
+            fill=IEXC_TEXTO, font=("Segoe UI", 12, "bold"), justify="center",
+        )
+        terminales = TERMINALES_IEXC.get(conexion, TERMINALES_IEXC["Estrella"])
+        energiza, mide = directa[1], directa[2]
+        for i, terminal in enumerate(terminales):
+            x = 760 * (i + 1) / (len(terminales) + 1)
+            if terminal == energiza:
+                color, rotulo = IEXC_AZUL, "ENERGIZAR 10 kV"
+            elif terminal == mide:
+                color, rotulo = "#DC2626", "MEDIR Ie (LV roja)"
+            else:
+                color, rotulo = "#CBD5E1", "FLOTADO"
+            lienzo.create_line(x, 82, x, 150, fill="#64748B", width=3)
+            lienzo.create_oval(x - 22, 38, x + 22, 82, fill=color, outline=IEXC_AZUL_OSCURO, width=2)
+            lienzo.create_text(x, 60, text=terminal, fill="#FFFFFF" if color != "#CBD5E1" else IEXC_TEXTO, font=("Consolas", 11, "bold"))
+            lienzo.create_text(x, 22, text=rotulo, fill=IEXC_GRIS, font=("Segoe UI", 8, "bold"))
+        lienzo.create_text(
+            380, 300,
+            text=f"Prueba directa: energizar {energiza} · medir {mide}   ({directa[3]})",
+            fill=IEXC_TEXTO, font=("Consolas", 11, "bold"),
+        )
+        lienzo.create_text(
+            380, 325,
+            text=f"Prueba inversa: energizar {inversa[1]} · medir {inversa[2]}   ({inversa[3]})",
+            fill=IEXC_GRIS, font=("Consolas", 10),
+        )
+        lienzo.create_text(
+            380, 348,
+            text="Terminal LV azul: aterrizar. Terminal LV roja: medición.",
+            fill=IEXC_GRIS, font=("Segoe UI", 9),
+        )
+
+    def paso_captura(cuerpo):
+        indice = par_actual()
+        directa, inversa = pares()[indice]
+        tk.Label(
+            cuerpo,
+            text=(
+                f"Fase {chr(65 + indice)} · directa {directa[3]} · inversa {inversa[3]} · "
+                f"{datos['kv_prueba'].get() or '10'} kV"
+            ),
+            bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 11, "bold"),
+        ).pack(anchor="w", pady=(0, 4))
+        tk.Label(
+            cuerpo,
+            text=(
+                "Enter pasa al siguiente campo. Ie en mA. La diferencia se calcula contra la "
+                "puesta en servicio (si la captura) o contra la medición inversa. Tolerancia ±5 %."
+            ),
+            bg=IEXC_FONDO, fg=IEXC_GRIS, font=("Segoe UI", 9),
+            wraplength=760, justify="left",
+        ).pack(anchor="w", pady=(0, 10))
+        tabla = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        tabla.pack(anchor="w")
+        cabeceras = (
+            ("TAP", 8), ("Ie DIRECTA (mA)", 18), ("Ie INVERSA (mA)", 18),
+            ("Ie PUESTA EN SERVICIO (mA)", 26), ("DIF %", 14), ("DICTAMEN", 14),
+        )
+        for col, (titulo_col, ancho_col) in enumerate(cabeceras):
+            tk.Label(
+                tabla, text=titulo_col, bg=IEXC_AZUL_OSCURO, fg="#FFFFFF",
+                font=("Consolas", 9, "bold"), width=ancho_col, padx=6, pady=6,
+            ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
+        entradas = []
+        for tap in range(1, cantidad_taps() + 1):
+            tk.Label(
+                tabla, text=str(tap), bg="#EFF6FF", fg=IEXC_TEXTO,
+                font=("Consolas", 11, "bold"), width=8,
+            ).grid(row=tap, column=0, padx=1, pady=1, sticky="nsew")
+            for col, clave in enumerate(("dir", "inv", "ps"), start=1):
+                entrada = tk.Entry(
+                    tabla, textvariable=campo_lectura(indice, tap, clave),
+                    width=18 if col < 3 else 22, justify="center",
+                    bg="#FFFFFF", fg=IEXC_TEXTO, insertbackground=IEXC_TEXTO,
+                    relief="solid", bd=1, font=("Consolas", 11),
+                )
+                entrada.grid(row=tap, column=col, padx=1, pady=1, ipady=4, sticky="nsew")
+                entradas.append(entrada)
+            var_dif = tk.StringVar(tabla, value="")
+            var_dic = tk.StringVar(tabla, value="")
+            tk.Label(
+                tabla, textvariable=var_dif, bg="#FFFFFF", fg=IEXC_TEXTO,
+                font=("Consolas", 10), width=14,
+            ).grid(row=tap, column=4, padx=1, pady=1, sticky="nsew")
+            etiqueta = tk.Label(
+                tabla, textvariable=var_dic, bg="#FFFFFF", fg=IEXC_GRIS,
+                font=("Segoe UI", 10, "bold"), width=14,
+            )
+            etiqueta.grid(row=tap, column=5, padx=1, pady=1, sticky="nsew")
+            vistas[(indice, tap)] = (var_dif, var_dic, etiqueta)
+            vigilar(indice, tap)
+            refrescar(indice, tap)
+        for k, entrada in enumerate(entradas):
+            entrada.bind(
+                "<Return>",
+                lambda e, k=k: ((entradas[k + 1].focus_set() if k + 1 < len(entradas) else None), "break")[1],
+            )
+        if entradas:
+            entradas[0].focus_set()
+
+    def anexo_a(cuerpo):
+        resumen = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
+        resumen.pack(fill="x")
+        campos = (
+            ("Tipo de equipo", "tipo_equipo"), ("Conexión", "conexion"), ("Fases", "fases"),
+            ("Subestación", "subestacion"), ("Nomenclatura", "nomenclatura"), ("Marca", "marca"),
+            ("No. de serie", "serie"), ("MVA", "mva"), ("kV A.T.", "kv_at"),
+            ("kV B.T.", "kv_bt"), ("%Z", "pz"), ("No. de taps", "taps"),
+            ("Orden de trabajo", "orden_trabajo"), ("Fecha", "fecha"), ("Causa", "causa"),
+            ("Temp. ambiente", "temp_ambiente"), ("Temp. aceite", "temp_aceite"), ("Humedad", "humedad"),
+        )
+        for i, (etiqueta, clave) in enumerate(campos):
+            celda = tk.Frame(resumen, bg="#FFFFFF")
+            celda.grid(row=i // 3, column=i % 3, sticky="w", padx=12, pady=4)
+            tk.Label(celda, text=etiqueta.upper(), bg="#FFFFFF", fg=IEXC_GRIS, font=("Segoe UI", 8, "bold")).pack(anchor="w")
+            tk.Label(celda, text=datos[clave].get() or "—", bg="#FFFFFF", fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        tk.Label(
+            cuerpo, text="LECTURAS POR FASE", bg=IEXC_FONDO, fg=IEXC_AZUL,
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(14, 4))
+        for indice, (directa, inversa) in enumerate(pares()):
+            tk.Label(
+                cuerpo, text=f"Fase {chr(65 + indice)} · {directa[3]} / {inversa[3]}",
+                bg=IEXC_FONDO, fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold"),
+            ).pack(anchor="w", pady=(6, 2))
+            tabla = tk.Frame(cuerpo, bg=IEXC_FONDO)
+            tabla.pack(anchor="w")
+            for col, titulo_col in enumerate(("TAP", "Ie DIRECTA", "Ie INVERSA", "Ie PUESTA EN SERVICIO", "DIF %", "DICTAMEN")):
+                tk.Label(
+                    tabla, text=titulo_col, bg=IEXC_AZUL_OSCURO, fg="#FFFFFF",
+                    font=("Consolas", 8, "bold"), padx=6, pady=4,
+                ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
+            for tap in range(1, cantidad_taps() + 1):
+                dictamen, color, dif = evaluar(indice, tap)
+                valores = (
+                    str(tap),
+                    campo_lectura(indice, tap, "dir").get() or "—",
+                    campo_lectura(indice, tap, "inv").get() or "—",
+                    campo_lectura(indice, tap, "ps").get() or "—",
+                    dif or "—",
+                    dictamen or "—",
+                )
+                for col, valor in enumerate(valores):
+                    tk.Label(
+                        tabla, text=valor, bg="#FFFFFF",
+                        fg=color if col == 5 and dictamen else IEXC_TEXTO,
+                        font=("Consolas", 10), width=14 if col else 6, padx=6,
+                    ).grid(row=tap, column=col, sticky="nsew", padx=1, pady=1)
+        bloque = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        bloque.pack(fill="x", pady=(16, 0))
+        tk.Label(bloque, text="CONDICIONES DEL EQUIPO", bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        for valor, etiqueta in (("Aceptado", "Aceptado"), ("Rechazado", "Rechazado")):
+            tk.Radiobutton(
+                bloque, text=etiqueta, variable=datos["aceptacion"], value=valor,
+                bg=IEXC_FONDO, fg=IEXC_TEXTO, activebackground=IEXC_FONDO,
+                selectcolor=IEXC_AZUL_CLARO, font=("Segoe UI", 10),
+            ).pack(anchor="w")
+        tk.Label(bloque, text="OBSERVACIONES", bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 2))
+        tk.Entry(
+            bloque, textvariable=datos["observaciones"], bg="#FFFFFF", fg=IEXC_TEXTO,
+            relief="solid", bd=1, font=("Segoe UI", 10),
+        ).pack(fill="x", ipady=4)
+        firmas = tk.Frame(bloque, bg=IEXC_FONDO)
+        firmas.pack(fill="x", pady=(12, 0))
+        for i, (etiqueta, clave) in enumerate((("Realizó", "realizo"), ("Revisó", "reviso"), ("Aprobó", "aprobo"))):
+            celda = tk.Frame(firmas, bg=IEXC_FONDO)
+            celda.grid(row=0, column=i, sticky="ew", padx=(0, 14))
+            firmas.columnconfigure(i, weight=1)
+            tk.Label(celda, text=etiqueta, bg=IEXC_FONDO, fg=IEXC_GRIS, font=("Segoe UI", 9, "bold")).pack(anchor="w")
+            tk.Entry(celda, textvariable=datos[clave], bg="#FFFFFF", fg=IEXC_TEXTO, relief="solid", bd=1, font=("Segoe UI", 10)).pack(fill="x", ipady=3)
+
+        def guardar():
+            salida = {
+                "datos": {clave: var.get() for clave, var in datos.items()},
+                "lecturas": {f"{p}|{t}|{c}": var.get() for (p, t, c), var in lecturas.items()},
+            }
+            try:
+                RUTA_LECTURAS_IEXC.write_text(
+                    json.dumps(salida, ensure_ascii=False, indent=2), encoding="utf-8",
+                )
+            except OSError:
+                messagebox.showerror("Guardar", "No se pudo guardar el formato.", parent=ventana)
+                return
+            messagebox.showinfo("Guardar", "Formato guardado.", parent=ventana)
+
+        tk.Button(
+            bloque, text="GUARDAR FORMATO", command=guardar, bg=IEXC_AZUL, fg="#FFFFFF",
+            activebackground=IEXC_AZUL_OSCURO, activeforeground="#FFFFFF",
+            relief="flat", font=("Segoe UI", 10, "bold"), padx=16, pady=6,
+        ).pack(anchor="e", pady=(14, 0))
+
+    def anexo_b(cuerpo):
+        puntos = (
+            "El magnetismo remanente en el núcleo afecta las lecturas: la corriente de inrush "
+            "aumenta y la corriente de excitación puede salir anormal.",
+            "En un trifásico el núcleo casi siempre queda magnetizado, por el desfase de 120° entre fases.",
+            "Método simple y seguro: aplicar corriente directa inversa al devanado con una fuente de "
+            "6, 12 o 24 V CD (acumulador) y corriente inicial cercana a la nominal, igual en las tres fases.",
+            "Equipo: fuente de CD, amperímetro, reóstato para bajar la corriente de un máximo a cerca de "
+            "cero, e interruptor de doble polo y doble tiro para invertir la polaridad periódicamente.",
+            "En estrella, desconecte el neutro de tierra. La fuente va en serie con el amperímetro, el "
+            "reóstato, el interruptor y el devanado, con H1 positiva y H0 como retorno.",
+            "Registre en la hoja de datos el equipo usado, las condiciones y los tiempos de "
+            "desmagnetización, para repetir las mismas condiciones en pruebas futuras.",
+            "La conexión delta tiene su propio circuito en el procedimiento (sección B2); no se transcribe aquí.",
+        )
+        caja = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
+        caja.pack(fill="x")
+        for punto in puntos:
+            tk.Label(
+                caja, text=f"•  {punto}", bg="#FFFFFF", fg=IEXC_TEXTO,
+                font=("Segoe UI", 10), wraplength=760, justify="left",
+            ).pack(anchor="w", padx=18, pady=6)
+
+    def anexo_c(cuerpo):
+        tarjetas = (
+            ("En qué consiste", "Medir la corriente que toma un devanado al energizarse con 10 kV a 60 Hz."),
+            ("Qué detecta", "Corto entre espiras, espiras abiertas, deformaciones del devanado, falsos contactos y problemas en el núcleo."),
+            ("Equipo", "Factor de potencia de 10 kV o mayor, método UST. Si no llega a 10 kV, use 2.5, 5.0 o 7.5 kV, la mayor posible, y manténgala en todas las mediciones."),
+            ("Valor límite", "No hay un valor límite fijo: compare contra la corriente de puesta en servicio."),
+            ("Comparación", "Variaciones de ±5 % son aceptables frente a históricos, otras fases o la medición directa contra la inversa."),
+            ("Ecuación", "Diferencia % = (Ie medida − Ie puesta en servicio) / Ie puesta en servicio × 100"),
+            ("Recomendación", "Mida antes de las pruebas con corriente directa (resistencia óhmica, aislamiento, RVM) para no magnetizar el núcleo."),
+        )
+        for titulo_t, cuerpo_t in tarjetas:
+            tarjeta = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
+            tarjeta.pack(fill="x", pady=5)
+            tk.Label(tarjeta, text=titulo_t.upper(), bg="#FFFFFF", fg=IEXC_AZUL, font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=16, pady=(8, 0))
+            tk.Label(tarjeta, text=cuerpo_t, bg="#FFFFFF", fg=IEXC_TEXTO, font=("Segoe UI", 10), wraplength=740, justify="left").pack(anchor="w", padx=16, pady=(2, 10))
+
+    def mostrar(clave):
+        for hijo in interior.winfo_children():
+            hijo.destroy()
+        activo = clave if isinstance(clave, int) else None
+        for indice, boton in enumerate(botones, start=1):
+            boton["aplicar"](indice == activo)
+        cuerpo = tk.Frame(interior, bg=IEXC_FONDO)
+        cuerpo.pack(fill="both", expand=True, padx=28, pady=18)
+        puerto.yview_moveto(0)
+        titulo, subtitulo = IEXC_TITULOS[clave]
+        encabezado(cuerpo, f"{clave:02d}" if isinstance(clave, int) else clave, titulo, subtitulo)
+        if isinstance(clave, int):
+            {1: paso_datos, 2: paso_seleccion, 3: paso_diagrama, 4: paso_captura}[clave](cuerpo)
+        else:
+            {"A": anexo_a, "B": anexo_b, "C": anexo_c}[clave](cuerpo)
+
+    mostrar(1)
+
+
 class API:
     """Puente entre el menú web y las funciones de SAPE2."""
 
@@ -17911,6 +18561,7 @@ class API:
         self._ra_process = None
         self._fp_process = None
         self._ttr_process = None
+        self._iexc_process = None
         self._historial_process = None
 
     def _lanzar_modulo(self, atributo, bandera):
@@ -17940,6 +18591,8 @@ class API:
             return self._lanzar_modulo("_fp_process", "--fp")
         if str(num) == "3":
             return self._lanzar_modulo("_ttr_process", "--ttr")
+        if str(num) == "4":
+            return self._lanzar_modulo("_iexc_process", "--iexc")
         if str(num) == "7":
             return self._lanzar_modulo("_historial_process", "--historial")
         elif str(num) == "9":
@@ -17954,7 +18607,8 @@ class API:
 def main():
     if (
         "--ra" in sys.argv[1:] or "--fp" in sys.argv[1:]
-        or "--ttr" in sys.argv[1:] or "--historial" in sys.argv[1:]
+        or "--ttr" in sys.argv[1:] or "--iexc" in sys.argv[1:]
+        or "--historial" in sys.argv[1:]
     ):
         app = AppSAPE()
         app.withdraw()
@@ -17962,6 +18616,8 @@ def main():
             ventana_mod = app.abrir_prueba_factor()
         elif "--ttr" in sys.argv[1:]:
             ventana_mod = app.abrir_prueba_ttr()
+        elif "--iexc" in sys.argv[1:]:
+            ventana_mod = app.abrir_prueba_iexc()
         elif "--historial" in sys.argv[1:]:
             ventana_mod = app.mostrar_historial()
         else:
