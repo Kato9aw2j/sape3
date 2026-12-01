@@ -6242,10 +6242,10 @@ def _boton_menu_ra(
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
     alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
-    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else (255, 140, 0)
+    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else (255, 140, 0))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
-        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
+        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
     )
     if marca:
         fondo = "#000000"  # Fondo negro detrás de las teclas A, B y C.
@@ -6483,7 +6483,7 @@ def _boton_menu_ra(
             y_marca = lh / 2 if es_paso else lh / 2 - 10
             x_nombre_ini = 76 if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
-            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#00E5FF" if tema in ("neon", "morado", "neon_morado") else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else "#00FFFF")))
+            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else "#00FFFF"))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
             def _orbitron(tam, estilo):
                 ruta = Path(__file__).with_name("fonts") / "Orbitron.ttf"
@@ -6501,9 +6501,11 @@ def _boton_menu_ra(
             # Tecla 3D neón: esquinas cortadas, borde cian con resplandor y base de profundidad.
             pres_paso = es_paso and cara in ("hundido", "activo_hundido")
             activa_paso = es_paso and cara in ("activo", "activo_hundido")
+            # Color del paso activo: cian en RA y FP, morado en TTR.
+            color_activo = (168, 85, 247) if tema in ("morado", "neon_morado") else (0, 229, 255)
             if activa_paso:
-                cor_borde_tecla, cor_resplandor_tecla = (0, 229, 255), (0, 229, 255)
-                color_letra = "#00E5FF"
+                cor_borde_tecla, cor_resplandor_tecla = color_activo, color_activo
+                color_letra = "#A855F7" if tema in ("morado", "neon_morado") else "#00E5FF"
             y_extra = 0
             ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
             corte = 22 if es_paso else 14
@@ -6517,7 +6519,7 @@ def _boton_menu_ra(
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else (110, 48, 8, 255))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else (0, 52, 58, 255))))
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=(((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 77, 85, 255)) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (110, 48, 8, 255)))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
             grad = Image.new("RGBA", placa.size, (0, 0, 0, 255))
             gd = ImageDraw.Draw(grad)
             for yy in range(placa.size[1]):
@@ -6563,7 +6565,7 @@ def _boton_menu_ra(
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 marco_int = _cortado(6, 6, lw - 7, lh - 7, 16)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
-                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else (255, 140, 0, 220)
+                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else (255, 140, 0, 220))
                 ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).polygon([(lw - 56, 0), (lw, 0), (lw, 56)], fill=(0, 229, 255, 40))
@@ -6582,7 +6584,7 @@ def _boton_menu_ra(
                 # Pulso cian: el resplandor del paso seleccionado sube y baja.
                 pulso = (math.sin(estado.get("fase", 0.0)) + 1) / 2
                 halo_img = Image.new("RGBA", placa.size, (0, 0, 0, 0))
-                ImageDraw.Draw(halo_img).line(puntos_borde + [puntos_borde[0]], fill=(0, 229, 255, int(120 + 100 * pulso)), width=7)
+                ImageDraw.Draw(halo_img).line(puntos_borde + [puntos_borde[0]], fill=color_activo + (int(120 + 100 * pulso),), width=7)
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
@@ -6613,7 +6615,7 @@ def _boton_menu_ra(
                 )
             ImageDraw.Draw(capa_texto).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
-                fill=(255, 255, 255, 255) if False else ((0, 229, 255, 255) if activa_paso else (cor_numero + (255,) if es_paso else cor_nucleo + (255,))), anchor="mm",
+                fill=(255, 255, 255, 255) if False else ((color_activo + (255,)) if activa_paso else (cor_numero + (255,) if es_paso else cor_nucleo + (255,))), anchor="mm",
             )
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             fuente_nombre_tecla = (
@@ -6627,7 +6629,7 @@ def _boton_menu_ra(
             for ch in texto_tecla:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_nombre), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else (255, 218, 168, 255))) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else (255, 218, 168, 255)))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
                 x_nombre += fuente_nombre_tecla.getlength(ch) + separacion
             placa = Image.alpha_composite(placa, capa_texto)
@@ -6650,7 +6652,7 @@ def _boton_menu_ra(
                 aura = Image.new("RGBA", (lw + 4 + 2 * pad_aura, lh + 14 + 2 * pad_aura), (0, 0, 0, 0))
                 puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
                 if activa_paso:
-                    color_aura, alfa_aura = (0, 229, 255), int(200 + 55 * pulso_aura)
+                    color_aura, alfa_aura = color_activo, int(200 + 55 * pulso_aura)
                 else:
                     color_aura, alfa_aura = cor_neon, 255
                 cerrado_aura = puntos_aura + [puntos_aura[0]]
