@@ -6502,10 +6502,10 @@ def _boton_menu_ra(
             pres_paso = es_paso and cara in ("hundido", "activo_hundido")
             activa_paso = es_paso and cara in ("activo", "activo_hundido")
             # Color del paso activo: cian en RA y FP, morado en TTR.
-            color_activo = (168, 85, 247) if tema in ("morado", "neon_morado") else (0, 229, 255)
+            color_activo = (0, 229, 255)
             if activa_paso:
                 cor_borde_tecla, cor_resplandor_tecla = color_activo, color_activo
-                color_letra = "#A855F7" if tema in ("morado", "neon_morado") else "#00E5FF"
+                color_letra = "#00E5FF"
             y_extra = 0
             ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
             corte = 22 if es_paso else 14
@@ -6519,7 +6519,7 @@ def _boton_menu_ra(
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=(((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 77, 85, 255)) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (110, 48, 8, 255)))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (110, 48, 8, 255)))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
             grad = Image.new("RGBA", placa.size, (0, 0, 0, 255))
             gd = ImageDraw.Draw(grad)
             for yy in range(placa.size[1]):
