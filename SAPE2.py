@@ -17931,7 +17931,7 @@ IEXC_PASOS = (
 )
 IEXC_ANEXOS = (
     ("A", "FORMATOS"),
-    ("B", "DESMAGNETIZACIÓN"),
+    ("B", "MÉTODOS"),
     ("C", "RESUMEN"),
 )
 IEXC_TITULOS = {
@@ -17940,7 +17940,7 @@ IEXC_TITULOS = {
     3: ("Diagrama de conexión", "Terminales a energizar, medir y aterrizar."),
     4: ("Captura de lecturas", "Corriente de excitación por tap, en mA."),
     "A": ("Formato de datos (Anexo A)", "Registro de la prueba según ST-CT-003."),
-    "B": ("Desmagnetización (Anexo B)", "Antes de medir, desmagnetice el núcleo si es necesario."),
+    "B": ("Métodos de desmagnetización (Anexo B)", "Antes de medir, desmagnetice el núcleo si es necesario."),
     "C": ("Resumen (Anexo C)", "Resumen del procedimiento ST-CT-003."),
 }
 CONEXIONES_IEXC = ("Monofásico", "Estrella", "Delta")
@@ -18094,15 +18094,19 @@ def _armar_iexc(ventana):
     panel.pack(side="left", fill="y")
     panel.pack_propagate(False)
     tk.Label(
-        panel, text="[ S.A.P.E. ]", bg="#000000", fg="#60A5FA",
-        font=("Consolas", 16, "bold"),
-    ).pack(pady=(20, 2))
+        panel, text="ST-CT-003", bg="#000000", fg="#00FFFF",
+        font=("Consolas", 20, "bold"),
+    ).pack(pady=(18, 0))
+    tk.Label(
+        panel, text="[ S.A.P.E. ]", bg="#000000", fg="#00FFFF",
+        font=("Consolas", 14, "bold"),
+    ).pack(pady=(2, 2))
     tk.Label(
         panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#93C5FD",
         font=("Segoe UI", 11, "bold"),
     ).pack()
     tk.Label(
-        panel, text="IEXC · ST-CT-003 Rev. 1", bg="#000000", fg="#596573",
+        panel, text="IEXC · Rev. 1", bg="#000000", fg="#596573",
         font=("Consolas", 9),
     ).pack(pady=(2, 14))
     contenido = tk.Frame(ventana, bg=IEXC_FONDO)
@@ -18519,20 +18523,54 @@ def _armar_iexc(ventana):
             ).pack(anchor="w", padx=18, pady=6)
 
     def anexo_c(cuerpo):
-        tarjetas = (
-            ("En qué consiste", "Medir la corriente que toma un devanado al energizarse con 10 kV a 60 Hz."),
-            ("Qué detecta", "Corto entre espiras, espiras abiertas, deformaciones del devanado, falsos contactos y problemas en el núcleo."),
-            ("Equipo", "Factor de potencia de 10 kV o mayor, método UST. Si no llega a 10 kV, use 2.5, 5.0 o 7.5 kV, la mayor posible, y manténgala en todas las mediciones."),
-            ("Valor límite", "No hay un valor límite fijo: compare contra la corriente de puesta en servicio."),
-            ("Comparación", "Variaciones de ±5 % son aceptables frente a históricos, otras fases o la medición directa contra la inversa."),
-            ("Ecuación", "Diferencia % = (Ie medida − Ie puesta en servicio) / Ie puesta en servicio × 100"),
-            ("Recomendación", "Mida antes de las pruebas con corriente directa (resistencia óhmica, aislamiento, RVM) para no magnetizar el núcleo."),
+        """Anexo C tal como viene en el ST-CT-003: tabla de dos columnas."""
+        filas = (
+            ("En qué consiste la medición",
+             "En medir la corriente que toma un devanado al ser energizado con una tensión de 10 kV a 60 Hz."),
+            ("Qué detecta la medición",
+             "Los esfuerzos a los que está sometido un transformador provocan corto circuito entre espiras, "
+             "sobrecalentamientos y desplazamiento de devanados y en núcleos. Esta medición ayuda a determinar "
+             "la existencia de corto circuito entre espiras, espiras abiertas, deformaciones del devanado, "
+             "falsos contactos, problemas en el núcleo, etc."),
+            ("Equipo de medición",
+             "La medición de corriente de excitación en campo se realiza utilizando el equipo de factor de "
+             "potencia de 10 kV o mayor y de acuerdo con el método UST. Si con el equipo de prueba no se logran "
+             "aplicar tensiones de 10 kV, se deben utilizar voltajes tales como 2.5, 5.0 ó 7.5 kV, siempre "
+             "eligiendo la mayor tensión de prueba posible. Esta tensión debe utilizarse en todas las mediciones "
+             "sucesivas del transformador con la finalidad de realizar comparaciones futuras."),
+            ("Valores o límites recomendados",
+             "No existe un valor o límite recomendado porque cuando un devanado tiene una o varias espiras en "
+             "corto, estas espiras se convierten en un devanado adicional que se encuentra en corto circuito "
+             "incrementando las pérdidas. Estas pérdidas originan que la corriente de excitación se incremente "
+             "por lo que se debe comparar con el valor de puesta en servicio."),
+            ("Comparación de valores",
+             "Variaciones del ± 5% son consideradas aceptables al compararse con valores históricos, mediciones "
+             "de otras fases o con las mediciones directa e inversa de la misma fase."),
+            ("Correcciones", "No aplica."),
+            ("Ecuaciones para cálculo",
+             "Diferencia = (mA medidos − mA en puesta en servicio) / mA en puesta en servicio × 100 %"),
+            ("Recomendaciones",
+             "Es recomendable realizar la medición de la corriente de excitación antes de las mediciones que "
+             "manejen corriente directa, tales como: Resistencia Óhmica, Resistencia de aislamiento, tensión de "
+             "recuperación (RVM), etc., para evitar magnetización del núcleo."),
         )
-        for titulo_t, cuerpo_t in tarjetas:
-            tarjeta = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
-            tarjeta.pack(fill="x", pady=5)
-            tk.Label(tarjeta, text=titulo_t.upper(), bg="#FFFFFF", fg=IEXC_AZUL, font=("Segoe UI", 9, "bold")).pack(anchor="w", padx=16, pady=(8, 0))
-            tk.Label(tarjeta, text=cuerpo_t, bg="#FFFFFF", fg=IEXC_TEXTO, font=("Segoe UI", 10), wraplength=740, justify="left").pack(anchor="w", padx=16, pady=(2, 10))
+        tabla = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
+        tabla.pack(fill="x")
+        tk.Label(
+            tabla, text="ST-CT-003 · Procedimiento para medición de la corriente de excitación en "
+            "transformadores de potencia", bg=IEXC_AZUL_OSCURO, fg="#FFFFFF",
+            font=("Segoe UI", 10, "bold"), anchor="w", padx=12, pady=8,
+        ).grid(row=0, column=0, columnspan=2, sticky="ew")
+        for fila, (etiqueta, valor) in enumerate(filas, start=1):
+            tk.Label(
+                tabla, text=etiqueta, bg="#EFF6FF", fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold"),
+                wraplength=220, justify="left", anchor="nw", padx=12, pady=10,
+            ).grid(row=fila, column=0, sticky="nsew", padx=(0, 1), pady=(1, 0))
+            tk.Label(
+                tabla, text=valor, bg="#FFFFFF", fg=IEXC_TEXTO, font=("Segoe UI", 10),
+                wraplength=520, justify="left", anchor="nw", padx=12, pady=10,
+            ).grid(row=fila, column=1, sticky="nsew", pady=(1, 0))
+        tabla.columnconfigure(1, weight=1)
 
     def mostrar(clave):
         for hijo in interior.winfo_children():
