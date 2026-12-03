@@ -11883,11 +11883,10 @@ class AppSAPE(tk.Tk):
         tk.Label(
             logo_caja, image=foto_sape_lateral, bg="#000000", bd=0,
         ).pack(pady=8)
-        ctk.CTkLabel(
+        tk.Label(
             panel_lateral, text="RELACIÓN DE TRANSFORMACIÓN (TTR)",
-            font=ctk.CTkFont(family="Segoe UI", size=11, weight="bold"),
-            text_color="#A78BFA", wraplength=280, justify="center",
-        ).pack(pady=(8, 14))
+            bg="#000000", fg="#A78BFA", font=("Segoe UI", 8, "bold"),
+        ).pack(pady=(6, 8))
 
         pie_lateral = tk.Frame(
             panel_lateral, bg="#000000",
@@ -12010,10 +12009,10 @@ class AppSAPE(tk.Tk):
 
         def titulo_seccion(texto):
             fila = tk.Frame(panel_lateral, bg=fondo_lateral)
-            fila.pack(fill="x", padx=25, pady=(16, 10))
+            fila.pack(fill="x", padx=16, pady=(8, 4))
             tk.Label(
                 fila, text=texto, bg=fondo_lateral, fg="#FFFFFF",
-                font=("Segoe UI", 10, "bold"),
+                font=("Consolas", 9, "bold"),
             ).pack(side="left")
 
         def crear_boton_paso(numero, texto):
@@ -12032,9 +12031,6 @@ class AppSAPE(tk.Tk):
         crear_boton_paso(2, "SELECCIÓN DE PRUEBAS")
         crear_boton_paso(3, "DIAGRAMA VECTORIAL")
         crear_boton_paso(4, "CAPTURA DE LECTURAS")
-        tk.Frame(panel_lateral, bg="#334155", height=1).pack(
-            fill="x", padx=25, pady=(14, 2),
-        )
         titulo_seccion("RECURSOS")
         _boton_menu_ra(
             panel_lateral, "MODOS DE PRUEBA",
@@ -18132,8 +18128,8 @@ def _armar_iexc(ventana):
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
         panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#BFDBFE",
-        font=("Segoe UI", 9, "bold"), padx=10, pady=3,
-    ).pack(pady=(8, 14))
+        font=("Segoe UI", 8, "bold"),
+    ).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
         panel, bg="#000000", highlightbackground="#1F2937", highlightthickness=1,
     )
@@ -18180,10 +18176,10 @@ def _armar_iexc(ventana):
 
     def titulo_lateral(texto_titulo):
         fila = tk.Frame(panel, bg="#000000")
-        fila.pack(fill="x", padx=25, pady=(12, 8))
+        fila.pack(fill="x", padx=16, pady=(8, 4))
         tk.Label(
             fila, text=texto_titulo, bg="#000000", fg="#FFFFFF",
-            font=("Segoe UI", 10, "bold"),
+            font=("Consolas", 9, "bold"),
         ).pack(side="left")
 
     titulo_lateral("PROCESO DE PRUEBA")
