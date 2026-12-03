@@ -11752,8 +11752,8 @@ class AppSAPE(tk.Tk):
         ventana = tk.Toplevel(self)
         ventana.title("[ S. A. P. E. ]  Corriente de Excitación (IEXC)")
         ventana.iconbitmap(str(APP_ICON_PATH))
-        ventana.geometry("1200x900")
-        ventana.minsize(1000, 700)
+        ventana.geometry("1280x840")
+        ventana.minsize(1100, 680)
         _armar_iexc(ventana)
         return ventana
 
