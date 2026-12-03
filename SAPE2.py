@@ -13808,7 +13808,7 @@ class AppSAPE(tk.Tk):
         ).pack(pady=8)
         tk.Label(
             panel_lateral, text="FACTOR DE POTENCIA AL AISLAMIENTO",
-            bg="#1C2128", fg=FP_VISTA_VERDE_CLARO,
+            bg="#000000", fg=FP_VISTA_VERDE_CLARO,
             font=("Segoe UI", 8, "bold"),
         ).pack(pady=(6, 8))
 
@@ -13934,10 +13934,10 @@ class AppSAPE(tk.Tk):
         botones_paso = []
 
         def titulo_seccion(texto):
-            fila = tk.Frame(menu_lateral, bg="#1C2128")
+            fila = tk.Frame(menu_lateral, bg="#000000")
             fila.pack(fill="x", padx=16, pady=(8, 4))
             tk.Label(
-                fila, text=texto, bg="#1C2128", fg="#FFFFFF",
+                fila, text=texto, bg="#000000", fg="#FFFFFF",
                 font=("Consolas", 9, "bold"),
             ).pack(side="left")
             tk.Frame(fila, bg="#374151", height=1).pack(
