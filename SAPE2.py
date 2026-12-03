@@ -11755,8 +11755,8 @@ class AppSAPE(tk.Tk):
         ventana = tk.Toplevel(self)
         ventana.title("[ S. A. P. E. ]  Corriente de Excitación (IEXC)")
         ventana.iconbitmap(str(APP_ICON_PATH))
-        ventana.geometry("1200x800")
-        ventana.minsize(1000, 600)
+        ventana.geometry("1200x900")
+        ventana.minsize(1000, 700)
         _armar_iexc(ventana)
         return ventana
 
@@ -17969,6 +17969,27 @@ TERMINALES_IEXC = {
 RUTA_LECTURAS_IEXC = Path(__file__).with_name("lecturas_iexc.json")
 
 
+def _logo_neon_iexc(texto, tam=16, marco=True):
+    """Texto en neón cian dentro de una imagen, como los logos de RA y TTR."""
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
+    fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+    sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    caja = sonda.textbbox((0, 0), texto, font=fuente)
+    ancho = caja[2] - caja[0] + 22
+    alto = caja[3] - caja[1] + 14
+    imagen = Image.new("RGB", (ancho, alto), (0, 0, 0))
+    halo = Image.new("RGB", (ancho, alto), (0, 0, 0))
+    xy = (11 - caja[0], 7 - caja[1])
+    ImageDraw.Draw(halo).text(xy, texto, font=fuente, fill=(0, 255, 255))
+    halo = halo.filter(ImageFilter.GaussianBlur(3 * tam / 16))
+    imagen = Image.blend(imagen, halo, 0.9)
+    dibujo = ImageDraw.Draw(imagen)
+    dibujo.text(xy, texto, font=fuente, fill=(0, 255, 255))
+    if marco:
+        dibujo.rounded_rectangle((0, 0, ancho - 1, alto - 1), radius=4, outline=(42, 49, 58))
+    return ImageTk.PhotoImage(imagen)
+
+
 def _numero_iexc(texto):
     try:
         return float(str(texto).replace(",", ".").strip())
@@ -18090,25 +18111,51 @@ def _armar_iexc(ventana):
             trazados.add(llave)
 
     # ── Barra lateral con los pasos 01-04 y los anexos A, B y C ──────────
+    # Barra superior igual a la de RA, con la clave ST-CT-003 en neón.
+    refs = []
+    barra = tk.Frame(ventana, bg="#12161A", height=50)
+    barra.pack(side="top", fill="x")
+    barra.pack_propagate(False)
+    foto_clave = _logo_neon_iexc("ST-CT-003", 16)
+    refs.append(foto_clave)
+    tk.Label(barra, image=foto_clave, bg="#000000", bd=0).pack(side="left", padx=(16, 8))
+    tk.Label(
+        barra,
+        text=(
+            "PROCEDIMIENTO PARA LA MEDICIÓN DE CORRIENTE DE EXCITACIÓN\n"
+            "EN TRANSFORMADORES DE POTENCIA"
+        ),
+        bg="#12161A", fg="#A0AEC0", font=("Segoe UI", 8, "bold"), justify="left",
+    ).pack(side="left", padx=(8, 0))
+    ventana._refs_iexc = refs
+
     panel = tk.Frame(ventana, bg="#000000", width=320)
     panel.pack(side="left", fill="y")
     panel.pack_propagate(False)
+    caja_logo = tk.Frame(
+        panel, bg="#000000", highlightbackground="#3B4553", highlightthickness=1,
+    )
+    caja_logo.pack(fill="x", padx=16, pady=(16, 0))
+    foto_sape_lateral = _logo_neon_iexc("[ S.A.P.E. ]", 32, marco=False)
+    refs.append(foto_sape_lateral)
+    tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
-        panel, text="ST-CT-003", bg="#000000", fg="#00FFFF",
-        font=("Consolas", 20, "bold"),
-    ).pack(pady=(18, 0))
-    tk.Label(
-        panel, text="[ S.A.P.E. ]", bg="#000000", fg="#00FFFF",
-        font=("Consolas", 14, "bold"),
-    ).pack(pady=(2, 2))
-    tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#93C5FD",
-        font=("Segoe UI", 11, "bold"),
-    ).pack()
-    tk.Label(
-        panel, text="IEXC · Rev. 1", bg="#000000", fg="#596573",
-        font=("Consolas", 9),
-    ).pack(pady=(2, 14))
+        panel, text="CORRIENTE DE EXCITACIÓN", bg="#1E3A8A", fg="#BFDBFE",
+        font=("Segoe UI", 9, "bold"), padx=10, pady=3,
+    ).pack(pady=(8, 14))
+    pie_lateral = tk.Frame(
+        panel, bg="#1C2128", highlightbackground="#1F2937", highlightthickness=1,
+    )
+    pie_lateral.pack(side="bottom", fill="x")
+    for rotulo, valor in (("ESTADO NORMA:", "ST-CT-003 Rev. 1"), ("UNIDAD DE DIAG:", "ACTIVA")):
+        fila_pie = tk.Frame(pie_lateral, bg="#1C2128")
+        fila_pie.pack(fill="x", padx=14, pady=6)
+        tk.Label(
+            fila_pie, text=rotulo, bg="#1C2128", fg="#9CA3AF", font=("Consolas", 9),
+        ).pack(side="left")
+        tk.Label(
+            fila_pie, text=valor, bg="#1C2128", fg="#60A5FA", font=("Consolas", 9, "bold"),
+        ).pack(side="right")
     contenido = tk.Frame(ventana, bg=IEXC_FONDO)
     contenido.pack(side="left", fill="both", expand=True)
     barra_iexc = tk.Scrollbar(contenido, orient="vertical")
