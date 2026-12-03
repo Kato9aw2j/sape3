@@ -7287,7 +7287,7 @@ class AppSAPE(tk.Tk):
         ).pack(pady=8)
         tk.Label(
             panel_lateral, text="RESISTENCIA DE AISLAMIENTO",
-            bg="#1C2128", fg="#F38B1A",
+            bg="#000000", fg="#F38B1A",
             font=("Segoe UI", 8, "bold"),
         ).pack(pady=(6, 8))
 
@@ -7418,10 +7418,10 @@ class AppSAPE(tk.Tk):
         botones_paso = []
 
         def titulo_seccion(texto):
-            fila = tk.Frame(menu_lateral, bg="#1C2128")
+            fila = tk.Frame(menu_lateral, bg="#000000")
             fila.pack(fill="x", padx=16, pady=(8, 4))
             tk.Label(
-                fila, text=texto, bg="#1C2128", fg="#FFFFFF",
+                fila, text=texto, bg="#000000", fg="#FFFFFF",
                 font=("Consolas", 9, "bold"),
             ).pack(side="left")
             tk.Frame(fila, bg="#374151", height=1).pack(
@@ -11893,7 +11893,7 @@ class AppSAPE(tk.Tk):
         ).pack(pady=(8, 14))
 
         pie_lateral = tk.Frame(
-            panel_lateral, bg="#1C2128",
+            panel_lateral, bg="#000000",
             highlightbackground="#1F2937", highlightthickness=1,
         )
         pie_lateral.pack(side="bottom", fill="x")
@@ -11901,14 +11901,14 @@ class AppSAPE(tk.Tk):
             ("ESTADO NORMA:", "ST-CT-007 Rev. 1", TTR_MORADO_CLARO, (10, 2)),
             ("UNIDAD DE DIAG:", "ACTIVA", TTR_MORADO_CLARO, (0, 10)),
         ):
-            fila_pie = tk.Frame(pie_lateral, bg="#1C2128")
+            fila_pie = tk.Frame(pie_lateral, bg="#000000")
             fila_pie.pack(fill="x", padx=14, pady=relleno)
             tk.Label(
-                fila_pie, text=rotulo, bg="#1C2128",
+                fila_pie, text=rotulo, bg="#000000",
                 fg="#9CA3AF", font=("Consolas", 9),
             ).pack(side="left")
             tk.Label(
-                fila_pie, text=valor, bg="#1C2128",
+                fila_pie, text=valor, bg="#000000",
                 fg=color, font=("Consolas", 9, "bold"),
             ).pack(side="right")
 
@@ -18140,21 +18140,21 @@ def _armar_iexc(ventana):
     refs.append(foto_sape_lateral)
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#1E3A8A", fg="#BFDBFE",
+        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#BFDBFE",
         font=("Segoe UI", 9, "bold"), padx=10, pady=3,
     ).pack(pady=(8, 14))
     pie_lateral = tk.Frame(
-        panel, bg="#1C2128", highlightbackground="#1F2937", highlightthickness=1,
+        panel, bg="#000000", highlightbackground="#1F2937", highlightthickness=1,
     )
     pie_lateral.pack(side="bottom", fill="x")
     for rotulo, valor in (("ESTADO NORMA:", "ST-CT-003 Rev. 1"), ("UNIDAD DE DIAG:", "ACTIVA")):
-        fila_pie = tk.Frame(pie_lateral, bg="#1C2128")
+        fila_pie = tk.Frame(pie_lateral, bg="#000000")
         fila_pie.pack(fill="x", padx=14, pady=6)
         tk.Label(
-            fila_pie, text=rotulo, bg="#1C2128", fg="#9CA3AF", font=("Consolas", 9),
+            fila_pie, text=rotulo, bg="#000000", fg="#9CA3AF", font=("Consolas", 9),
         ).pack(side="left")
         tk.Label(
-            fila_pie, text=valor, bg="#1C2128", fg="#60A5FA", font=("Consolas", 9, "bold"),
+            fila_pie, text=valor, bg="#000000", fg="#60A5FA", font=("Consolas", 9, "bold"),
         ).pack(side="right")
     contenido = tk.Frame(ventana, bg=IEXC_FONDO)
     contenido.pack(side="left", fill="both", expand=True)
