@@ -11765,8 +11765,8 @@ class AppSAPE(tk.Tk):
             "[ S. A. P. E. ]  Sistema de Análisis de Pruebas Eléctricas"
         )
         ventana.iconbitmap(str(APP_ICON_PATH))
-        ventana.geometry("1200x800")
-        ventana.minsize(1000, 600)
+        ventana.geometry("1280x840")
+        ventana.minsize(1100, 680)
         ventana.configure(bg="#F8FAFC")
         equipos = (
             "Transformadores de 2 Devanados",
