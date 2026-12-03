@@ -18409,37 +18409,127 @@ def _armar_iexc(ventana):
             entradas[0].focus_set()
 
     def anexo_a(cuerpo):
-        resumen = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
-        resumen.pack(fill="x")
-        campos = (
-            ("Tipo de equipo", "tipo_equipo"), ("Conexión", "conexion"), ("Fases", "fases"),
-            ("Subestación", "subestacion"), ("Nomenclatura", "nomenclatura"), ("Marca", "marca"),
-            ("No. de serie", "serie"), ("MVA", "mva"), ("kV A.T.", "kv_at"),
-            ("kV B.T.", "kv_bt"), ("%Z", "pz"), ("No. de taps", "taps"),
-            ("Orden de trabajo", "orden_trabajo"), ("Fecha", "fecha"), ("Causa", "causa"),
-            ("Temp. ambiente", "temp_ambiente"), ("Temp. aceite", "temp_aceite"), ("Humedad", "humedad"),
-        )
-        for i, (etiqueta, clave) in enumerate(campos):
-            celda = tk.Frame(resumen, bg="#FFFFFF")
-            celda.grid(row=i // 3, column=i % 3, sticky="w", padx=12, pady=4)
-            tk.Label(celda, text=etiqueta.upper(), bg="#FFFFFF", fg=IEXC_GRIS, font=("Segoe UI", 8, "bold")).pack(anchor="w")
-            tk.Label(celda, text=datos[clave].get() or "—", bg="#FFFFFF", fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        """Anexo A con el mismo formato que RA (ST-CT-001), en azul y con ST-CT-003."""
+        fondo_f = "#FFFFFF"
+        refs = []
+
+        def subtitulo(texto_s):
+            tk.Label(
+                cuerpo, text=texto_s, bg=fondo_f, fg="#1E293B",
+                font=("Segoe UI", 10, "bold"), anchor="w",
+            ).pack(fill="x", pady=(12, 2))
+
+        def rejilla_f(columnas):
+            marco = tk.Frame(cuerpo, bg=fondo_f)
+            marco.pack(fill="x", pady=(4, 12))
+            for c in range(columnas):
+                marco.grid_columnconfigure(c, weight=1)
+            return marco
+
+        def campo_f(padre_f, texto_c, variable, fila_c, col_c, opciones=None):
+            marco = tk.Frame(padre_f, bg=fondo_f)
+            marco.grid(row=fila_c, column=col_c, sticky="ew", padx=8, pady=5)
+            tk.Label(
+                marco, text=texto_c, bg=fondo_f, fg="#64748B",
+                font=("Segoe UI", 9, "bold"), anchor="w",
+            ).pack(fill="x", pady=(0, 4))
+            if opciones:
+                ttk.Combobox(
+                    marco, textvariable=variable, values=opciones,
+                    state="readonly", font=("Segoe UI", 10),
+                ).pack(fill="x", ipady=3)
+            else:
+                tk.Entry(
+                    marco, textvariable=variable, bg="#FFFFFF", fg="#1E293B",
+                    relief="solid", bd=1, font=("Segoe UI", 10),
+                ).pack(fill="x", ipady=4)
+
+        # Encabezado: logos CFE y SAPE, como en RA.
+        cabecera = tk.Frame(cuerpo, bg=fondo_f, height=100)
+        cabecera.pack(fill="x", pady=(0, 2))
+        cabecera.pack_propagate(False)
         tk.Label(
-            cuerpo, text="LECTURAS POR FASE", bg=IEXC_FONDO, fg=IEXC_AZUL,
-            font=("Segoe UI", 10, "bold"),
-        ).pack(anchor="w", pady=(14, 4))
+            cabecera, text=CFE_ASCII, bg=fondo_f, fg="#00573F",
+            font=("Consolas", 10, "bold"), anchor="nw", justify="left",
+        ).place(x=2, y=2)
+        tk.Label(
+            cabecera, text=CFE_ASCII, bg=fondo_f, fg="#008E60",
+            font=("Consolas", 10, "bold"), anchor="nw", justify="left",
+        ).place(x=0, y=0)
+        foto_sape = _imagen_sape_ascii(tam=9, fondo=fondo_f, color="#1E3A8A")
+        refs.append(foto_sape)
+        etiqueta_sape = ctk.CTkLabel(cabecera, text="", image=foto_sape, fg_color=fondo_f)
+        etiqueta_sape.place(relx=1.0, x=-2, y=0, anchor="ne")
+
+        fila_titulo = tk.Frame(cuerpo, bg=fondo_f)
+        fila_titulo.pack(fill="x", pady=(2, 10))
+        tk.Label(
+            fila_titulo, text="ST-CT-003", bg="#DBEAFE", fg="#1E40AF",
+            font=("Consolas", 12, "bold"), padx=10, pady=3,
+        ).pack(side="left")
+        tk.Label(
+            fila_titulo,
+            text=f"Medición de Corriente de Excitación — {datos['tipo_equipo'].get()}",
+            bg=fondo_f, fg="#1E293B", font=("Segoe UI", 14, "bold"), anchor="w",
+        ).pack(side="left", padx=(12, 0))
+
+        subtitulo("DATOS DE IDENTIFICACIÓN")
+        rej = rejilla_f(4)
+        campo_f(rej, "Gerencia Regional de Transmisión", datos["gerencia"], 0, 0)
+        campo_f(rej, "Zona", datos["subarea"], 0, 1)
+        campo_f(rej, "Nomenclatura", datos["nomenclatura"], 0, 2)
+        campo_f(rej, "Subestación (S.E.)", datos["subestacion"], 0, 3)
+        campo_f(rej, "Marca", datos["marca"], 1, 0)
+        campo_f(rej, "No. de Serie", datos["serie"], 1, 1)
+        campo_f(rej, "MVA", datos["mva"], 1, 2)
+        campo_f(rej, "Tipo de equipo", datos["tipo_equipo"], 1, 3)
+
+        subtitulo("DATOS DEL TRANSFORMADOR")
+        rej_t = rejilla_f(4)
+        campo_f(rej_t, "Conexión", datos["conexion"], 0, 0, CONEXIONES_IEXC)
+        campo_f(rej_t, "Fases", datos["fases"], 0, 1, ("Trifásico", "Monofásico"))
+        campo_f(rej_t, "kV nominal A.T.", datos["kv_at"], 0, 2)
+        campo_f(rej_t, "kV nominal B.T.", datos["kv_bt"], 0, 3)
+        campo_f(rej_t, "%Z", datos["pz"], 1, 0)
+        campo_f(rej_t, "No. de taps", datos["taps"], 1, 1)
+
+        subtitulo("CONDICIONES DE LA PRUEBA")
+        rej_c = rejilla_f(3)
+        campo_f(rej_c, "Voltaje de prueba (kV)", datos["kv_prueba"], 0, 0)
+        campo_f(rej_c, "Temp. Aceite (°C)", datos["temp_aceite"], 0, 1)
+        campo_f(rej_c, "Temp. Ambiente (°C)", datos["temp_ambiente"], 0, 2)
+        campo_f(rej_c, "Humedad Relativa (% HR)", datos["humedad"], 1, 0)
+        campo_f(rej_c, "Temp. Devanado (°C)", datos["temp_devanado"], 1, 1)
+        campo_f(rej_c, "Clima", datos["clima"], 1, 2, ("Soleado", "Nublado", "Brisa", "1/2 nublado", "Lluvia"))
+
+        subtitulo("ORDEN DE TRABAJO")
+        rej_o = rejilla_f(3)
+        campo_f(rej_o, "O.T.", datos["orden_trabajo"], 0, 0)
+        campo_f(rej_o, "Fecha", datos["fecha"], 0, 1)
+        campo_f(rej_o, "Causa", datos["causa"], 0, 2, ("Mantenimiento", "Puesta en servicio", "Salida o disparo"))
+
+        subtitulo("EQUIPO DE MEDICIÓN UTILIZADO")
+        rej_m = rejilla_f(3)
+        campo_f(rej_m, "Modelo", datos["modelo"], 0, 0)
+        campo_f(rej_m, "Fecha Calibración", datos["calibracion"], 0, 1)
+
+        # Lecturas por fase, con cabeceras grises como en RA.
+        subtitulo("LECTURAS DE CORRIENTE DE EXCITACIÓN")
         for indice, (directa, inversa) in enumerate(pares()):
             tk.Label(
                 cuerpo, text=f"Fase {chr(65 + indice)} · {directa[3]} / {inversa[3]}",
-                bg=IEXC_FONDO, fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold"),
-            ).pack(anchor="w", pady=(6, 2))
-            tabla = tk.Frame(cuerpo, bg=IEXC_FONDO)
-            tabla.pack(anchor="w")
-            for col, titulo_col in enumerate(("TAP", "Ie DIRECTA", "Ie INVERSA", "Ie PUESTA EN SERVICIO", "DIF %", "DICTAMEN")):
+                bg=fondo_f, fg="#1E293B", font=("Segoe UI", 10, "bold"), anchor="w",
+            ).pack(fill="x", padx=8, pady=(8, 2))
+            tabla = tk.Frame(cuerpo, bg=fondo_f)
+            tabla.pack(fill="x", padx=8)
+            encabezados = (("Tap", 6), ("Ie directa (mA)", 16), ("Ie inversa (mA)", 16),
+                           ("Ie puesta en servicio (mA)", 20), ("Dif %", 14), ("Dictamen", 16))
+            for col, (titulo_col, peso) in enumerate(encabezados):
+                tabla.grid_columnconfigure(col, weight=peso)
                 tk.Label(
-                    tabla, text=titulo_col, bg=IEXC_AZUL_OSCURO, fg="#FFFFFF",
-                    font=("Consolas", 8, "bold"), padx=6, pady=4,
-                ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
+                    tabla, text=titulo_col.upper(), bg="#F1F5F9", fg="#475569",
+                    font=("Segoe UI", 8, "bold"), anchor="w", padx=8, pady=8,
+                ).grid(row=0, column=col, sticky="ew", padx=(0, 1), pady=(0, 1))
             for tap in range(1, cantidad_taps() + 1):
                 dictamen, color, dif = evaluar(indice, tap)
                 valores = (
@@ -18452,32 +18542,57 @@ def _armar_iexc(ventana):
                 )
                 for col, valor in enumerate(valores):
                     tk.Label(
-                        tabla, text=valor, bg="#FFFFFF",
-                        fg=color if col == 5 and dictamen else IEXC_TEXTO,
-                        font=("Consolas", 10), width=14 if col else 6, padx=6,
-                    ).grid(row=tap, column=col, sticky="nsew", padx=1, pady=1)
+                        tabla, text=valor, bg=fondo_f,
+                        fg=color if col == 5 and dictamen else "#1E293B",
+                        font=("Segoe UI", 10), anchor="w", padx=8, pady=6,
+                    ).grid(row=tap, column=col, sticky="ew", padx=(0, 1), pady=(0, 1))
+
+        # Caja de dictamen general, como la de RA.
+        estados = [
+            evaluar(i, t)[0]
+            for i in range(len(pares()))
+            for t in range(1, cantidad_taps() + 1)
+        ]
+        estados = [e for e in estados if e]
+        if not estados:
+            fondo_b, tinta_b, texto_b = "#F1F5F9", "#334155", "DICTAMEN: —"
+            sub_b = "Capture las lecturas en el paso 4."
+        elif "Investigar" in estados:
+            fondo_b, tinta_b, texto_b = "#FEF3C7", "#92400E", "DICTAMEN: INVESTIGAR"
+            sub_b = "Hay diferencias mayores al ±5 %: revisar y monitorear."
+        else:
+            fondo_b, tinta_b, texto_b = "#D1FAE5", "#065F46", "DICTAMEN: ACEPTADO"
+            sub_b = "Todas las diferencias están dentro del ±5 %."
+        caja = tk.Frame(cuerpo, bg="#F1F5F9")
+        caja.pack(fill="x", pady=(14, 6))
+        tk.Label(
+            caja, text="Comparación contra la puesta en servicio o la medición inversa (±5 %).",
+            bg="#F1F5F9", fg="#475569", font=("Segoe UI", 9, "bold"), anchor="w",
+            justify="left", wraplength=430,
+        ).pack(side="left", padx=14, pady=12)
+        banner = tk.Frame(caja, bg=fondo_b)
+        banner.pack(side="right", padx=10, pady=8)
+        tk.Label(
+            banner, text=texto_b, bg=fondo_b, fg=tinta_b,
+            font=("Segoe UI", 11, "bold"), padx=12, pady=2,
+        ).pack(anchor="w")
+        tk.Label(
+            banner, text=sub_b, bg=fondo_b, fg=tinta_b, font=("Segoe UI", 8),
+            padx=12, pady=6,
+        ).pack(anchor="w")
+
+        subtitulo("OBSERVACIONES")
+        rej_ob = rejilla_f(1)
+        campo_f(rej_ob, "Observaciones", datos["observaciones"], 0, 0)
+
+        subtitulo("FIRMAS")
+        rej_f = rejilla_f(3)
+        campo_f(rej_f, "Realizó — Nombre y firma", datos["realizo"], 0, 0)
+        campo_f(rej_f, "Revisó — Nombre y firma", datos["reviso"], 0, 1)
+        campo_f(rej_f, "Aprobó — Nombre y firma", datos["aprobo"], 0, 2)
+
         bloque = tk.Frame(cuerpo, bg=IEXC_FONDO)
-        bloque.pack(fill="x", pady=(16, 0))
-        tk.Label(bloque, text="CONDICIONES DEL EQUIPO", bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 10, "bold")).pack(anchor="w")
-        for valor, etiqueta in (("Aceptado", "Aceptado"), ("Rechazado", "Rechazado")):
-            tk.Radiobutton(
-                bloque, text=etiqueta, variable=datos["aceptacion"], value=valor,
-                bg=IEXC_FONDO, fg=IEXC_TEXTO, activebackground=IEXC_FONDO,
-                selectcolor=IEXC_AZUL_CLARO, font=("Segoe UI", 10),
-            ).pack(anchor="w")
-        tk.Label(bloque, text="OBSERVACIONES", bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 2))
-        tk.Entry(
-            bloque, textvariable=datos["observaciones"], bg="#FFFFFF", fg=IEXC_TEXTO,
-            relief="solid", bd=1, font=("Segoe UI", 10),
-        ).pack(fill="x", ipady=4)
-        firmas = tk.Frame(bloque, bg=IEXC_FONDO)
-        firmas.pack(fill="x", pady=(12, 0))
-        for i, (etiqueta, clave) in enumerate((("Realizó", "realizo"), ("Revisó", "reviso"), ("Aprobó", "aprobo"))):
-            celda = tk.Frame(firmas, bg=IEXC_FONDO)
-            celda.grid(row=0, column=i, sticky="ew", padx=(0, 14))
-            firmas.columnconfigure(i, weight=1)
-            tk.Label(celda, text=etiqueta, bg=IEXC_FONDO, fg=IEXC_GRIS, font=("Segoe UI", 9, "bold")).pack(anchor="w")
-            tk.Entry(celda, textvariable=datos[clave], bg="#FFFFFF", fg=IEXC_TEXTO, relief="solid", bd=1, font=("Segoe UI", 10)).pack(fill="x", ipady=3)
+        bloque.pack(fill="x", pady=(8, 0))
 
         def guardar():
             salida = {
