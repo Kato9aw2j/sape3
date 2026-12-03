@@ -7424,9 +7424,6 @@ class AppSAPE(tk.Tk):
                 fila, text=texto, bg="#000000", fg="#FFFFFF",
                 font=("Consolas", 9, "bold"),
             ).pack(side="left")
-            tk.Frame(fila, bg="#374151", height=1).pack(
-                side="left", fill="x", expand=True, padx=(10, 0),
-            )
 
         def crear_boton_paso(numero, texto):
             return _boton_menu_ra(
@@ -12015,12 +12012,9 @@ class AppSAPE(tk.Tk):
             fila = tk.Frame(panel_lateral, bg=fondo_lateral)
             fila.pack(fill="x", padx=25, pady=(16, 10))
             tk.Label(
-                fila, text=texto, bg=fondo_lateral, fg=TTR_PLATA,
+                fila, text=texto, bg=fondo_lateral, fg="#FFFFFF",
                 font=("Segoe UI", 10, "bold"),
             ).pack(side="left")
-            tk.Frame(fila, bg="#334155", height=1).pack(
-                side="left", fill="x", expand=True, padx=(10, 0),
-            )
 
         def crear_boton_paso(numero, texto):
             boton = _boton_menu_ra(
@@ -13940,9 +13934,6 @@ class AppSAPE(tk.Tk):
                 fila, text=texto, bg="#000000", fg="#FFFFFF",
                 font=("Consolas", 9, "bold"),
             ).pack(side="left")
-            tk.Frame(fila, bg="#374151", height=1).pack(
-                side="left", fill="x", expand=True, padx=(10, 0),
-            )
 
         titulo_seccion("PROCESO DE PRUEBA")
         for numero_paso, texto_paso in (
@@ -18191,12 +18182,9 @@ def _armar_iexc(ventana):
         fila = tk.Frame(panel, bg="#000000")
         fila.pack(fill="x", padx=25, pady=(12, 8))
         tk.Label(
-            fila, text=texto_titulo, bg="#000000", fg="#93C5FD",
+            fila, text=texto_titulo, bg="#000000", fg="#FFFFFF",
             font=("Segoe UI", 10, "bold"),
         ).pack(side="left")
-        tk.Frame(fila, bg="#334155", height=1).pack(
-            side="left", fill="x", expand=True, padx=(10, 0),
-        )
 
     titulo_lateral("PROCESO DE PRUEBA")
     for indice, (marca, nombre) in enumerate(IEXC_PASOS, start=1):
