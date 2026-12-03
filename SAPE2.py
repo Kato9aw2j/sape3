@@ -18127,7 +18127,7 @@ def _armar_iexc(ventana):
     refs.append(foto_sape_lateral)
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#BFDBFE",
+        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#3B82F6",
         font=("Segoe UI", 8, "bold"),
     ).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
