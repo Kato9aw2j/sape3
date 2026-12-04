@@ -18328,10 +18328,19 @@ def _armar_iexc(ventana):
     foto_sape_lateral = _logo_neon_iexc("[ S.A.P.E. ]", 32, marco=False)
     refs.append(foto_sape_lateral)
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
-    tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#EF4444",
-        font=("Consolas", 11, "bold"),
-    ).pack(pady=(6, 8))
+    from PIL import Image as PILImage, ImageDraw as PILImageDraw, ImageFont as PILImageFont, ImageTk as PILImageTk
+    try:
+        fuente_exc = PILImageFont.truetype(str(Path(__file__).with_name("fonts") / "Orbitron.ttf"), 11)
+        fuente_exc.set_variation_by_name("Bold")
+    except:
+        fuente_exc = PILImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 11)
+    bbox_exc = PILImageDraw.Draw(PILImage.new("RGB", (1, 1))).textbbox((0, 0), "CORRIENTE DE EXCITACIÓN", font=fuente_exc)
+    w_exc, h_exc = bbox_exc[2] - bbox_exc[0] + 4, bbox_exc[3] - bbox_exc[1] + 2
+    img_exc = PILImage.new("RGB", (w_exc, h_exc), (0, 0, 0))
+    PILImageDraw.Draw(img_exc).text((-bbox_exc[0] + 2, -bbox_exc[1]), "CORRIENTE DE EXCITACIÓN", font=fuente_exc, fill=(239, 68, 68))
+    foto_exc = PILImageTk.PhotoImage(img_exc)
+    ventana._foto_exc = foto_exc
+    tk.Label(panel, image=foto_exc, bg="#000000", bd=0).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
         panel, bg="#000000", highlightbackground="#1F2937", highlightthickness=1,
     )
@@ -18377,12 +18386,24 @@ def _armar_iexc(ventana):
     ventana.bind("<MouseWheel>", rueda_iexc)
 
     def titulo_lateral(texto_titulo):
+        from PIL import Image, ImageDraw, ImageFont, ImageTk
         fila = tk.Frame(panel, bg="#000000")
         fila.pack(fill="x", padx=16, pady=(8, 4))
-        tk.Label(
-            fila, text=texto_titulo, bg="#000000", fg="#00FFFF",
-            font=("Consolas", 11, "bold"),
-        ).pack(side="left")
+
+        color = (0, 255, 255) if "EXCITACIÓN" not in texto_titulo else (239, 68, 68)
+        try:
+            fuente = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "Orbitron.ttf"), 11)
+            fuente.set_variation_by_name("Bold")
+        except:
+            fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 11)
+
+        bbox = ImageDraw.Draw(Image.new("RGB", (1, 1))).textbbox((0, 0), texto_titulo, font=fuente)
+        w, h = bbox[2] - bbox[0] + 4, bbox[3] - bbox[1] + 2
+        img = Image.new("RGB", (w, h), (0, 0, 0))
+        ImageDraw.Draw(img).text((-bbox[0] + 2, -bbox[1]), texto_titulo, font=fuente, fill=color)
+        foto = ImageTk.PhotoImage(img)
+        ventana._foto_titulo = foto if "EXCITACIÓN" in texto_titulo else (ventana._foto_titulo if hasattr(ventana, '_foto_titulo') else foto)
+        tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
     titulo_lateral("PROCESO DE PRUEBA")
     for indice, (marca, nombre) in enumerate(IEXC_PASOS, start=1):
