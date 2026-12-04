@@ -6246,10 +6246,10 @@ def _boton_menu_ra(
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
     alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
-    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 140, 0)))
+    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else ((248, 70, 70) if (tema == "rojo" and str(marca).isdigit()) else (255, 140, 0))))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
-        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
+        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((239, 68, 68), (252, 165, 165), (254, 202, 202)) if (tema == "rojo") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
     )
     if marca:
         fondo = "#000000"  # Fondo negro detrás de las teclas A, B y C.
@@ -6489,7 +6489,7 @@ def _boton_menu_ra(
             y_marca = lh / 2 if es_paso else lh / 2 - 10
             x_nombre_ini = (None if sin_numero else 92) if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
-            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
+            color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else ("#F87171" if tema == "rojo" else "#00FFFF"))))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
             def _orbitron(tam, estilo):
                 ruta = Path(__file__).with_name("fonts") / "Orbitron.ttf"
@@ -6532,7 +6532,7 @@ def _boton_menu_ra(
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema == "azul" else (110, 48, 8, 255))))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema == "azul" else ((90, 14, 14, 255) if tema == "rojo" else (110, 48, 8, 255)))))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((90, 14, 14, 255) if tema == "rojo" else (0, 52, 58, 255))))))
             # Pared lateral con volumen: se oscurece hacia abajo y un filo del color del neón en el borde inferior.
             pared = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             pd_pared = ImageDraw.Draw(pared)
@@ -6626,7 +6626,7 @@ def _boton_menu_ra(
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 marco_int = _cortado(6, 6, lw - 7, lh - 7, 0)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
-                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else (255, 140, 0, 220)))
+                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else ((248, 90, 90, 220) if tema == "rojo" else (255, 140, 0, 220))))
                 ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).polygon([(lw - 56, 0), (lw, 0), (lw, 56)], fill=(0, 229, 255, 40))
@@ -6749,7 +6749,7 @@ def _boton_menu_ra(
             for ch, x_nombre, y_linea in caracteres_nombre:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_linea), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else (255, 218, 168, 255))))) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else ((254, 202, 202, 255) if tema == "rojo" else (255, 218, 168, 255)))))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
             placa = Image.alpha_composite(placa, capa_texto)
             # Inclinación 3D que sigue al mouse (solo en los pasos 01 a 04).
@@ -18038,9 +18038,9 @@ def _guardar_lecturas_fp(lecturas):
 # ═══════════════════════════════════════════════════════════════════════════
 # Corriente de excitación (ST-CT-003). Mismo esquema que TTR, en azul.
 # ═══════════════════════════════════════════════════════════════════════════
-IEXC_AZUL = "#2563EB"
-IEXC_AZUL_OSCURO = "#1E3A8A"
-IEXC_AZUL_CLARO = "#93C5FD"
+IEXC_AZUL = "#DC2626"  # (nombre histórico: ahora es el rojo del módulo)
+IEXC_AZUL_OSCURO = "#7F1D1D"
+IEXC_AZUL_CLARO = "#FCA5A5"
 IEXC_FONDO = "#F8FAFC"
 IEXC_TEXTO = "#1A202C"
 IEXC_GRIS = "#596573"
@@ -18262,7 +18262,7 @@ def _armar_iexc(ventana):
     refs.append(foto_sape_lateral)
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#3B82F6",
+        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#EF4444",
         font=("Segoe UI", 8, "bold"),
     ).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
@@ -18276,7 +18276,7 @@ def _armar_iexc(ventana):
             fila_pie, text=rotulo, bg="#000000", fg="#9CA3AF", font=("Consolas", 9),
         ).pack(side="left")
         tk.Label(
-            fila_pie, text=valor, bg="#000000", fg="#60A5FA", font=("Consolas", 9, "bold"),
+            fila_pie, text=valor, bg="#000000", fg="#F87171", font=("Consolas", 9, "bold"),
         ).pack(side="right")
     contenido = tk.Frame(ventana, bg=IEXC_FONDO)
     contenido.pack(side="left", fill="both", expand=True)
@@ -18321,13 +18321,13 @@ def _armar_iexc(ventana):
     for indice, (marca, nombre) in enumerate(IEXC_PASOS, start=1):
         botones.append(_boton_menu_ra(
             panel, nombre, lambda n=indice: mostrar(n),
-            marca=marca, tema="azul", fondo="#000000",
+            marca=marca, tema="rojo", fondo="#000000",
         ))
     titulo_lateral("RECURSOS")
     for marca, nombre in IEXC_ANEXOS:
         _boton_menu_ra(
             panel, nombre, lambda m=marca: mostrar(m),
-            marca=marca, tema="azul", fondo="#000000",
+            marca=marca, tema="rojo", fondo="#000000",
         )
 
     # ── Contenido de cada paso ───────────────────────────────────────────
@@ -18471,7 +18471,7 @@ def _armar_iexc(ventana):
             highlightthickness=1, highlightbackground="#CBD5E1",
         )
         lienzo.pack(anchor="w")
-        lienzo.create_rectangle(170, 150, 590, 270, outline=IEXC_AZUL_OSCURO, width=3, fill="#EFF6FF")
+        lienzo.create_rectangle(170, 150, 590, 270, outline=IEXC_AZUL_OSCURO, width=3, fill="#FEF2F2")
         lienzo.create_text(
             380, 210, text=f"Devanado de A.T.\n{conexion} · Fase {chr(65 + indice)}",
             fill=IEXC_TEXTO, font=("Segoe UI", 12, "bold"), justify="center",
@@ -18540,7 +18540,7 @@ def _armar_iexc(ventana):
         entradas = []
         for tap in range(1, cantidad_taps() + 1):
             tk.Label(
-                tabla, text=str(tap), bg="#EFF6FF", fg=IEXC_TEXTO,
+                tabla, text=str(tap), bg="#FEF2F2", fg=IEXC_TEXTO,
                 font=("Consolas", 11, "bold"), width=8,
             ).grid(row=tap, column=0, padx=1, pady=1, sticky="nsew")
             for col, clave in enumerate(("dir", "inv", "ps"), start=1):
@@ -18622,7 +18622,7 @@ def _armar_iexc(ventana):
             cabecera, text=CFE_ASCII, bg=fondo_f, fg="#008E60",
             font=("Consolas", 10, "bold"), anchor="nw", justify="left",
         ).place(x=0, y=0)
-        foto_sape = _imagen_sape_ascii(tam=9, fondo=fondo_f, color="#1E3A8A")
+        foto_sape = _imagen_sape_ascii(tam=9, fondo=fondo_f, color="#7F1D1D")
         refs.append(foto_sape)
         etiqueta_sape = ctk.CTkLabel(cabecera, text="", image=foto_sape, fg_color=fondo_f)
         etiqueta_sape.place(relx=1.0, x=-2, y=0, anchor="ne")
@@ -18630,7 +18630,7 @@ def _armar_iexc(ventana):
         fila_titulo = tk.Frame(cuerpo, bg=fondo_f)
         fila_titulo.pack(fill="x", pady=(2, 10))
         tk.Label(
-            fila_titulo, text="ST-CT-003", bg="#DBEAFE", fg="#1E40AF",
+            fila_titulo, text="ST-CT-003", bg="#FEE2E2", fg="#991B1B",
             font=("Consolas", 12, "bold"), padx=10, pady=3,
         ).pack(side="left")
         tk.Label(
@@ -18844,7 +18844,7 @@ def _armar_iexc(ventana):
         ).grid(row=0, column=0, columnspan=2, sticky="ew")
         for fila, (etiqueta, valor) in enumerate(filas, start=1):
             tk.Label(
-                tabla, text=etiqueta, bg="#EFF6FF", fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold"),
+                tabla, text=etiqueta, bg="#FEF2F2", fg=IEXC_TEXTO, font=("Segoe UI", 10, "bold"),
                 wraplength=220, justify="left", anchor="nw", padx=12, pady=10,
             ).grid(row=fila, column=0, sticky="nsew", padx=(0, 1), pady=(1, 0))
             tk.Label(
