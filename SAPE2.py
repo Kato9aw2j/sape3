@@ -17978,12 +17978,12 @@ def _barra_degradada_fp(padre, fondo, **empaque):
     return barra
 
 
-def _barra_degradada_ttr(padre, fondo, **empaque):
-    """Espectro de TTR: morado al inicio y rosa al final."""
+def _barra_degradada_ttr(padre, fondo, color_inicio=(124, 58, 237), **empaque):
+    """Espectro de TTR: color del módulo al inicio y rosa al final."""
     barra = tk.Canvas(padre, height=3, bg=fondo, highlightthickness=0, bd=0)
     barra.pack(fill="x", **empaque)
     paradas = (
-        (0.0, (124, 58, 237)),
+        (0.0, color_inicio),
         (0.14, (75, 0, 130)),
         (0.28, (0, 0, 255)),
         (0.42, (0, 191, 255)),
@@ -18041,7 +18041,7 @@ def _guardar_lecturas_fp(lecturas):
 IEXC_AZUL = "#DC2626"  # (nombre histórico: ahora es el rojo del módulo)
 IEXC_AZUL_OSCURO = "#7F1D1D"
 IEXC_AZUL_CLARO = "#FCA5A5"
-IEXC_FONDO = "#F8FAFC"
+IEXC_FONDO = "#F5F2EB"  # mismo fondo crema que RA, FP y TTR
 IEXC_TEXTO = "#1A202C"
 IEXC_GRIS = "#596573"
 IEXC_TOLERANCIA = 5.0
@@ -18332,22 +18332,46 @@ def _armar_iexc(ventana):
 
     # ── Contenido de cada paso ───────────────────────────────────────────
     def encabezado(cuerpo, insignia, titulo, subtitulo):
-        fila = tk.Frame(cuerpo, bg=IEXC_FONDO)
-        fila.pack(fill="x", pady=(0, 14))
+        """Encabezado igual al de TTR: título con pastilla, botón del paso y barra de colores."""
+        bloque = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        bloque.pack(fill="x", pady=(0, 16))
+        fila = tk.Frame(bloque, bg=IEXC_FONDO)
+        fila.pack(fill="x")
         izquierda = tk.Frame(fila, bg=IEXC_FONDO)
         izquierda.pack(side="left", fill="x", expand=True)
+        fila_titulo = tk.Frame(izquierda, bg=IEXC_FONDO)
+        fila_titulo.pack(anchor="w")
         tk.Label(
-            izquierda, text=titulo, bg=IEXC_FONDO, fg=IEXC_TEXTO,
-            font=("Segoe UI", 24, "bold"),
-        ).pack(anchor="w")
+            fila_titulo, text="Corriente de Excitación", bg=IEXC_FONDO,
+            fg=IEXC_TEXTO, font=("Segoe UI", 26, "bold"),
+        ).pack(side="left")
+        pastilla = ctk.CTkFrame(
+            fila_titulo, fg_color="#FEE2E2", corner_radius=12,
+            border_width=1, border_color="#FCA5A5",
+        )
+        pastilla.pack(side="left", padx=(12, 0))
+        ctk.CTkLabel(
+            pastilla, text="Modo Diagnóstico", text_color="#991B1B",
+            fg_color="transparent",
+            font=ctk.CTkFont(family="Consolas", size=11, weight="bold"),
+        ).pack(padx=10, pady=2)
         tk.Label(
             izquierda, text=subtitulo, bg=IEXC_FONDO, fg=IEXC_GRIS,
-            font=("Segoe UI", 10),
-        ).pack(anchor="w")
-        tk.Label(
-            fila, text=insignia, bg=IEXC_AZUL, fg="#FFFFFF",
-            font=("Consolas", 16, "bold"), padx=12, pady=6,
-        ).pack(side="right", anchor="n")
+            font=("Segoe UI", 10), anchor="w",
+        ).pack(anchor="w", pady=(4, 0))
+        boton_paso = ctk.CTkFrame(fila, fg_color=IEXC_AZUL, corner_radius=10)
+        boton_paso.pack(side="right", anchor="n")
+        ctk.CTkLabel(
+            boton_paso, text=insignia, text_color="#FEF2F2",
+            fg_color=IEXC_AZUL_OSCURO, corner_radius=6,
+            font=ctk.CTkFont(family="Consolas", size=20, weight="bold"),
+        ).pack(side="left", padx=(10, 8), pady=8)
+        ctk.CTkLabel(
+            boton_paso, text=titulo.upper(), text_color="#FFFFFF",
+            fg_color="transparent",
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+        ).pack(side="left", padx=(0, 14), pady=8)
+        _barra_degradada_ttr(bloque, IEXC_FONDO, color_inicio=(220, 38, 38), pady=(12, 0))
 
     def paso_datos(cuerpo):
         secciones = (
@@ -18387,39 +18411,75 @@ def _armar_iexc(ventana):
                 ("Clima", "clima", ("Soleado", "Nublado", "Lluvia")),
             )),
         )
-        grid = tk.Frame(cuerpo, bg=IEXC_FONDO)
-        grid.pack(fill="x")
-        grid.columnconfigure(0, weight=1)
-        grid.columnconfigure(1, weight=1)
+        # Formulario con el mismo formato de TTR: etiquetas a la derecha y controles redondeados.
+        fuente = ctk.CTkFont(family="Segoe UI", size=14, weight="bold")
+        fuente_opcion = ctk.CTkFont(family="Segoe UI", size=14)
+        rojo_hover = "#B91C1C"
+        cortos = {
+            "mva", "kv_at", "kv_bt", "pz", "taps", "kv_prueba", "fecha",
+            "temp_ambiente", "humedad", "temp_aceite", "temp_devanado",
+        }
+        formulario = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        formulario.pack(anchor="w", fill="x")
+        cadena = []
         fila = 0
         for titulo_sec, campos in secciones:
             tk.Label(
-                grid, text=titulo_sec, bg=IEXC_FONDO, fg=IEXC_AZUL,
+                formulario, text=titulo_sec, bg=IEXC_FONDO, fg=IEXC_AZUL,
                 font=("Segoe UI", 10, "bold"),
-            ).grid(row=fila, column=0, columnspan=2, sticky="w", pady=(12, 4))
+            ).grid(row=fila, column=0, columnspan=2, sticky="w", pady=(14, 2))
             fila += 1
-            for i, (etiqueta, clave, opciones) in enumerate(campos):
-                celda = tk.Frame(grid, bg=IEXC_FONDO)
-                celda.grid(
-                    row=fila + i // 2, column=i % 2, sticky="ew",
-                    padx=(0, 16), pady=3,
-                )
-                tk.Label(
-                    celda, text=etiqueta, bg=IEXC_FONDO, fg=IEXC_GRIS,
-                    font=("Segoe UI", 9, "bold"),
-                ).pack(anchor="w")
-                if opciones:
-                    ttk.Combobox(
-                        celda, textvariable=datos[clave], values=opciones,
-                        state="readonly", font=("Segoe UI", 10),
-                    ).pack(fill="x", ipady=3)
+            for etiqueta, clave, opciones in campos:
+                ctk.CTkLabel(
+                    formulario, text=f"{etiqueta}:", font=fuente,
+                    text_color="#334155", fg_color="transparent",
+                ).grid(row=fila, column=0, sticky="e", padx=(0, 20), pady=6)
+                if clave == "fases":
+                    marco = ctk.CTkFrame(formulario, fg_color="transparent")
+                    marco.grid(row=fila, column=1, sticky="w", pady=6)
+                    for opcion in opciones:
+                        ctk.CTkRadioButton(
+                            marco, text=opcion, variable=datos[clave],
+                            value=opcion, font=fuente_opcion,
+                            fg_color=IEXC_AZUL, hover_color=rojo_hover,
+                        ).pack(side="left", padx=(0, 18))
+                elif opciones:
+                    control = ctk.CTkComboBox(
+                        formulario, variable=datos[clave], values=list(opciones),
+                        state="readonly", width=380, font=fuente_opcion,
+                        dropdown_font=fuente_opcion,
+                        button_color=IEXC_AZUL_OSCURO,
+                        button_hover_color=rojo_hover,
+                    )
+                    control.grid(row=fila, column=1, sticky="w", pady=6)
+                    cadena.append(control)
                 else:
-                    tk.Entry(
-                        celda, textvariable=datos[clave], bg="#FFFFFF",
-                        fg=IEXC_TEXTO, insertbackground=IEXC_TEXTO,
-                        relief="solid", bd=1, font=("Segoe UI", 10),
-                    ).pack(fill="x", ipady=4)
-            fila += (len(campos) + 1) // 2
+                    control = ctk.CTkEntry(
+                        formulario, textvariable=datos[clave],
+                        width=130 if clave in cortos else 380, font=fuente_opcion,
+                    )
+                    control.grid(row=fila, column=1, sticky="w", pady=6)
+                    cadena.append(control)
+                fila += 1
+
+        def al_enter(evento):
+            foco = evento.widget
+            for i, widget in enumerate(cadena):
+                if foco in (widget, getattr(widget, "_entry", None)):
+                    destino = cadena[(i + 1) % len(cadena)]
+                    destino.focus_set()
+                    caja = getattr(destino, "_entry", None)
+                    if caja is not None:
+                        try:
+                            caja.selection_range(0, "end")
+                            caja.icursor("end")
+                        except tk.TclError:
+                            pass
+                    return "break"
+
+        for widget in cadena:
+            widget.bind("<Return>", al_enter)
+            widget.bind("<KP_Enter>", al_enter)
 
     def paso_seleccion(cuerpo):
         tk.Label(
