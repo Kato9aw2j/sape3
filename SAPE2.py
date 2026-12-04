@@ -18446,12 +18446,6 @@ def _armar_iexc(ventana):
                 ("Tipo de equipo", "tipo_equipo", ("Transformador", "Autotransformador", "Reactor")),
                 ("Fases", "fases", ("Trifásico", "Monofásico")),
                 ("Conexión", "conexion", CONEXIONES_IEXC),
-                ("Gerencia", "gerencia", None),
-                ("Zona", "subarea", None),
-                ("Subestación", "subestacion", None),
-                ("Nomenclatura", "nomenclatura", None),
-                ("Marca", "marca", None),
-                ("No. de serie", "serie", None),
             )),
             ("DATOS TÉCNICOS", (
                 ("MVA", "mva", None),
