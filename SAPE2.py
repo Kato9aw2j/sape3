@@ -18633,8 +18633,8 @@ def _armar_iexc(ventana):
                 valores.append(prueba[3])
                 widgets_fila = celdas.setdefault(i, [])
                 for col, valor in enumerate(valores, start=2):
-                    # Energizar a 10 kV (UST) en azul; terminales flotadas en rojo.
-                    tinta = IEXC_UST_AZUL if col == 2 else (IEXC_FLOTADO_ROJO if col == 4 else "#111111")
+                    # Terminal HV que se energiza en negro; terminales flotadas en rojo.
+                    tinta = IEXC_FLOTADO_ROJO if col == 4 else "#111111"
                     celda = tk.Label(
                         marco, text=_sub_iexc(valor), bg="#FFFFFF", fg=tinta,
                         font=("Segoe UI", 11, "bold" if col in (2, 4) else "normal"),
