@@ -6514,7 +6514,7 @@ def _boton_menu_ra(
                 color_letra = "#00E5FF"
             # Con el cursor encima, el neón de la tecla se vuelve más claro e intenso.
             en_hover = cara == "hover" and not activa_paso
-            claro_hover = tuple(int(c + (255 - c) * 0.75) for c in cor_neon)
+            claro_hover = tuple(int(c + (255 - c) * 0.3) for c in cor_neon)
             if en_hover:
                 cor_borde_tecla, cor_resplandor_tecla = claro_hover, claro_hover
             y_extra = 0
@@ -6606,6 +6606,12 @@ def _boton_menu_ra(
                 # Tinte de luz sobre toda la tecla, para que el encendido se note.
                 tinte = Image.new("RGBA", placa.size, cor_neon + (70,))
                 placa = Image.alpha_composite(placa, tinte)
+                # Reflejo de luz que cruza la tecla en diagonal.
+                reflejo_hover = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+                rh = ImageDraw.Draw(reflejo_hover)
+                rh.polygon([(lw * 0.45, 0), (lw * 0.60, 0), (lw * 0.42, lh), (lw * 0.27, lh)], fill=(255, 255, 255, 80))
+                rh.polygon([(lw * 0.66, 0), (lw * 0.72, 0), (lw * 0.54, lh), (lw * 0.48, lh)], fill=(255, 255, 255, 45))
+                placa = Image.alpha_composite(placa, Image.composite(reflejo_hover, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             if activa_paso:
                 # Pulso cian: el resplandor del paso seleccionado sube y baja.
                 pulso = (math.sin(estado.get("fase", 0.0)) + 1) / 2
