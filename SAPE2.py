@@ -6508,9 +6508,11 @@ def _boton_menu_ra(
                 color_letra = "#00E5FF"
             y_extra = 0
             ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
-            corte = 22 if es_paso else 14
+            corte = 0  # Teclas rectangulares: sin esquinas cortadas.
 
             def _cortado(x0, y0, x1, y1, c=corte):
+                if c <= 0:
+                    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
                 return [
                     (x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c),
                     (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c),
@@ -6563,7 +6565,7 @@ def _boton_menu_ra(
             placa = Image.alpha_composite(placa, verticales)
             if es_paso:
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
-                marco_int = _cortado(6, 6, lw - 7, lh - 7, 16)
+                marco_int = _cortado(6, 6, lw - 7, lh - 7, 0)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
                 color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else (255, 140, 0, 220)))
                 ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
