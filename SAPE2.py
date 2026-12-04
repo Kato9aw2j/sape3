@@ -18314,7 +18314,7 @@ def _armar_iexc(ventana):
             "PROCEDIMIENTO PARA LA MEDICIÓN DE CORRIENTE DE EXCITACIÓN\n"
             "EN TRANSFORMADORES DE POTENCIA"
         ),
-        bg="#12161A", fg="#A0AEC0", font=("Segoe UI", 8, "bold"), justify="left",
+        bg="#12161A", fg="#A0AEC0", font=("Consolas", 8, "bold"), justify="left",
     ).pack(side="left", padx=(8, 0))
     ventana._refs_iexc = refs
 
