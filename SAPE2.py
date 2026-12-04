@@ -6512,6 +6512,11 @@ def _boton_menu_ra(
             if activa_paso:
                 cor_borde_tecla, cor_resplandor_tecla = color_activo, color_activo
                 color_letra = "#00E5FF"
+            # Con el cursor encima, el neón de la tecla se vuelve más claro e intenso.
+            en_hover = cara == "hover" and not activa_paso
+            claro_hover = tuple(int(c + (255 - c) * 0.4) for c in cor_neon)
+            if en_hover:
+                cor_borde_tecla, cor_resplandor_tecla = claro_hover, claro_hover
             y_extra = 0
             ancho_img, alto_img = lw + 4, lh + (14 if es_paso else 10)
             corte = 0  # Teclas rectangulares: sin esquinas cortadas.
@@ -6703,6 +6708,8 @@ def _boton_menu_ra(
                 puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
                 if activa_paso:
                     color_aura, alfa_aura = color_activo, int(200 + 55 * pulso_aura)
+                elif en_hover:
+                    color_aura, alfa_aura = claro_hover, 255
                 else:
                     color_aura, alfa_aura = cor_neon, 255
                 cerrado_aura = puntos_aura + [puntos_aura[0]]
