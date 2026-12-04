@@ -6471,7 +6471,7 @@ def _boton_menu_ra(
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
-                lw = 240
+                lw = 268
             else:
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
                 fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
@@ -6479,9 +6479,9 @@ def _boton_menu_ra(
                 # Todas las letras miden lo mismo: ancho fijo, o más si el texto no cabe.
                 lw = max(130, int(ancho_texto_letra + 2 * 24))
             lh = 64 if es_paso else 60
-            x_marca = 32 if es_paso else lw / 2
+            x_marca = 46 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 10
-            x_nombre_ini = 76 if es_paso else None
+            x_nombre_ini = 98 if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
@@ -6543,6 +6543,15 @@ def _boton_menu_ra(
             bisel = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(bisel).line([(10, 1), (lw - 10, 1)], fill=(255, 255, 255, 120), width=1)
             placa = Image.alpha_composite(placa, Image.composite(bisel, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            if es_paso:
+                # Reflejo de luz 3D: dos franjas diagonales de vidrio, un filo blanco arriba y sombra abajo.
+                reflejo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+                rd = ImageDraw.Draw(reflejo)
+                rd.polygon([(lw * 0.56, 0), (lw * 0.70, 0), (lw * 0.50, lh), (lw * 0.36, lh)], fill=(255, 255, 255, 36))
+                rd.polygon([(lw * 0.74, 0), (lw * 0.78, 0), (lw * 0.62, lh), (lw * 0.58, lh)], fill=(255, 255, 255, 20))
+                rd.line([(4, 2), (lw - 4, 2)], fill=(255, 255, 255, 210), width=2)
+                rd.rectangle((2, lh - 8, lw - 3, lh - 3), fill=(0, 0, 0, 120))
+                placa = Image.alpha_composite(placa, Image.composite(reflejo, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             if cara == "activo":
                 iluminada = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 ImageDraw.Draw(iluminada).polygon(_cortado(0, 0, lw - 1, lh - 1), fill=((0, 229, 255, 60) if es_paso else (255, 200, 120, 170)))
@@ -6590,7 +6599,7 @@ def _boton_menu_ra(
                 halo_img = halo_img.filter(ImageFilter.GaussianBlur(5))
                 halo_img = Image.alpha_composite(halo_img, halo_img)
                 placa = Image.alpha_composite(placa, halo_img)
-            fuente_brillo_letra = _orbitron(32 if es_paso else 28, "Bold")
+            fuente_brillo_letra = _orbitron(26 if es_paso else 28, "Bold")
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
