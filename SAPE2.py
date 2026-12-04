@@ -6245,7 +6245,7 @@ def _boton_menu_ra(
         marca = " "
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
-    alto_tecla = (92 if (str(marca).isdigit() or estilo_paso) else 78) if marca else 58
+    alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 140, 0)))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
@@ -6472,20 +6472,22 @@ def _boton_menu_ra(
             # nada más que con una letra en vez de un dígito.
             from PIL import ImageFont, ImageFilter
             es_paso = str(marca).isdigit() or estilo_paso
+            # Tecla de estilo paso sin número: mide lo mismo que las letras A, B y C.
+            sin_numero = es_paso and not str(marca).strip()
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
-                lw = 268
+                lw = 130 if sin_numero else 268
             else:
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
                 fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
                 ancho_texto_letra = sum(fuente_medida_letra.getlength(ch) for ch in texto.upper()) + 2 * (len(texto) - 1)
                 # Todas las letras miden lo mismo: ancho fijo, o más si el texto no cabe.
                 lw = max(130, int(ancho_texto_letra + 2 * 24))
-            lh = 64 if es_paso else 60
+            lh = 64 if (es_paso and not sin_numero) else 60
             x_marca = 46 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 10
-            x_nombre_ini = (98 if marca.strip() else 24) if es_paso else None
+            x_nombre_ini = (None if sin_numero else 98) if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
@@ -6635,8 +6637,8 @@ def _boton_menu_ra(
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             if es_paso:
                 # Mismo tamaño en todos los pasos: el mayor que cabe en el nombre más largo.
-                texto_ref = "DIAGRAMAS DE BLOQUES"
-                disponible_nombre = lw - x_nombre_ini - 16
+                texto_ref = texto.upper() if sin_numero else "DIAGRAMAS DE BLOQUES"
+                disponible_nombre = lw - (x_nombre_ini or 8) - 16
                 tam_nombre = 14
                 while tam_nombre > 8:
                     fuente_prueba = _orbitron(tam_nombre, "Bold")
@@ -6650,7 +6652,7 @@ def _boton_menu_ra(
             texto_tecla = texto.upper()
             separacion = 1 if es_paso else 2
             ancho_nombre = sum(fuente_nombre_tecla.getlength(ch) for ch in texto_tecla) + separacion * (len(texto_tecla) - 1)
-            x_nombre = x_nombre_ini if es_paso else lw / 2 - ancho_nombre / 2
+            x_nombre = x_nombre_ini if x_nombre_ini is not None else lw / 2 - ancho_nombre / 2
             for ch in texto_tecla:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_nombre), ch, font=fuente_nombre_tecla,
