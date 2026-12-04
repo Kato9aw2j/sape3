@@ -6533,6 +6533,17 @@ def _boton_menu_ra(
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
             ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema == "azul" else (110, 48, 8, 255))))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else (0, 52, 58, 255)))))
+            # Pared lateral con volumen: se oscurece hacia abajo y un filo del color del neón en el borde inferior.
+            pared = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            pd_pared = ImageDraw.Draw(pared)
+            for yy in range(lh - 1, lh + off_pared):
+                t_pared = (yy - (lh - 1)) / max(off_pared, 1)
+                pd_pared.line([(0, yy), (lw - 1, yy)], fill=(0, 0, 0, int(0 + 70 * t_pared)))
+            pd_pared.line(
+                [(1, lh + off_pared - 1), (lw - 2, lh + off_pared - 1)],
+                fill=tuple(int(c + (255 - c) * 0.35) for c in cor_neon) + (170,), width=1,
+            )
+            placa = Image.alpha_composite(placa, pared)
             grad = Image.new("RGBA", placa.size, (0, 0, 0, 255))
             gd = ImageDraw.Draw(grad)
             for yy in range(placa.size[1]):
@@ -6548,8 +6559,36 @@ def _boton_menu_ra(
             zona_brillo = max(1, int(lh * 0.5))
             bd_brillo = ImageDraw.Draw(brillo_alto)
             for yy in range(zona_brillo):
-                bd_brillo.line([(0, yy), (placa.size[0], yy)], fill=(255, 255, 255, int(60 * (1 - yy / zona_brillo) ** 2)))
+                bd_brillo.line([(0, yy), (placa.size[0], yy)], fill=(255, 255, 255, int(28 * (1 - yy / zona_brillo) ** 2)))
             placa = Image.alpha_composite(placa, Image.composite(brillo_alto, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            # Reflejo curvo de vidrio: casquete brillante en la parte alta, con borde definido y degradado.
+            vacio_l = Image.new("L", placa.size, 0)
+            casquete = Image.new("L", placa.size, 0)
+            ImageDraw.Draw(casquete).ellipse((-lw * 0.35, -lh * 1.55, lw * 1.35, lh * 0.46), fill=255)
+            degradado_v = Image.new("L", placa.size, 0)
+            dv = ImageDraw.Draw(degradado_v)
+            for yy in range(placa.size[1]):
+                dv.line([(0, yy), (placa.size[0], yy)], fill=max(0, int(100 * (1 - yy / max(lh * 0.46, 1)) + 16)))
+            blanco_vidrio = Image.new("RGBA", placa.size, (255, 255, 255, 0))
+            blanco_vidrio.putalpha(Image.composite(degradado_v, vacio_l, casquete))
+            placa = Image.alpha_composite(placa, Image.composite(blanco_vidrio, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            # Grosor del cristal: filo claro arriba e izquierda, sombra abajo y derecha.
+            borde_vidrio = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            bv = ImageDraw.Draw(borde_vidrio)
+            bv.line([(2, 2), (lw - 3, 2)], fill=(255, 255, 255, 95))
+            bv.line([(2, 2), (2, lh - 3)], fill=(255, 255, 255, 55))
+            bv.line([(2, lh - 3), (lw - 3, lh - 3)], fill=(0, 0, 0, 130))
+            bv.line([(lw - 3, 2), (lw - 3, lh - 3)], fill=(0, 0, 0, 100))
+            placa = Image.alpha_composite(placa, Image.composite(borde_vidrio, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
+            # Destello puntual de luz en la esquina superior izquierda.
+            destello = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            dd_destello = ImageDraw.Draw(destello)
+            gx_d, gy_d = 13, 8
+            dd_destello.ellipse((gx_d - 2, gy_d - 2, gx_d + 2, gy_d + 2), fill=(255, 255, 255, 240))
+            dd_destello.line([(gx_d - 10, gy_d), (gx_d + 10, gy_d)], fill=(255, 255, 255, 140), width=1)
+            dd_destello.line([(gx_d, gy_d - 6), (gx_d, gy_d + 6)], fill=(255, 255, 255, 140), width=1)
+            destello = destello.filter(ImageFilter.GaussianBlur(0.7))
+            placa = Image.alpha_composite(placa, destello)
             # Bisel: línea clara sobre el borde superior, como un filo de metal.
             bisel = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(bisel).line([(10, 1), (lw - 10, 1)], fill=(255, 255, 255, 120), width=1)
@@ -6599,6 +6638,14 @@ def _boton_menu_ra(
             resplandor = resplandor.filter(ImageFilter.GaussianBlur(4))
             if not es_paso:
                 placa = Image.alpha_composite(placa, resplandor)
+            # La luz del tubo se derrama hacia adentro del vidrio.
+            derrame = Image.new("RGBA", placa.size, (0, 0, 0, 0))
+            ImageDraw.Draw(derrame).line(
+                puntos_borde + [puntos_borde[0]],
+                fill=(color_activo if activa_paso else cor_borde_tecla) + (150,), width=12,
+            )
+            derrame = derrame.filter(ImageFilter.GaussianBlur(7))
+            placa = Image.alpha_composite(placa, Image.composite(derrame, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             borde_img = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(borde_img).line(puntos_borde + [puntos_borde[0]], fill=cor_borde_tecla + (255,), width=2)
             placa = Image.alpha_composite(placa, borde_img)
@@ -6624,7 +6671,7 @@ def _boton_menu_ra(
             brillo = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(brillo).text(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
-                fill=_rgb(color_letra) + (230,), anchor="mm",
+                fill=((color_activo if activa_paso else cor_numero) if es_paso else _rgb(color_letra)) + (230,), anchor="mm",
             )
             # Aura de neón alrededor de la letra: tres capas de resplandor.
             # Aura de neón: el resplandor se hace más denso para que se vea como luz.
@@ -6633,7 +6680,7 @@ def _boton_menu_ra(
                 a_ = a_.point(lambda v: min(255, int(v * factor)))
                 return Image.merge("RGBA", (r_, g_, b_, a_))
             brillo_ancho = brillo.filter(ImageFilter.MaxFilter(5))
-            for radio, factor in (((2, 2.5), (6, 4.0), (12, 5.0), (20, 6.0)) if not es_paso else ()):
+            for radio, factor in (((2, 2.5), (6, 4.0), (12, 5.0), (20, 6.0)) if not es_paso else ((2, 1.8), (5, 2.2), (10, 2.4))):
                 aura = _densa(brillo_ancho.filter(ImageFilter.GaussianBlur(radio)), factor)
                 placa = Image.alpha_composite(placa, aura)
             # Letra y nombre van dentro de la imagen, para que se inclinen con la tecla.
@@ -6649,6 +6696,13 @@ def _boton_menu_ra(
                 (x_marca, y_marca), marca, font=fuente_brillo_letra,
                 fill=(255, 255, 255, 255) if False else ((color_activo + (255,)) if activa_paso else (cor_numero + (255,) if es_paso else cor_nucleo + (255,))), anchor="mm",
             )
+            # Núcleo caliente: el centro del trazo casi blanco, como un tubo de neón encendido.
+            mascara_glifo = Image.new("L", placa.size, 0)
+            ImageDraw.Draw(mascara_glifo).text((x_marca, y_marca), marca, font=fuente_brillo_letra, fill=255, anchor="mm")
+            nucleo_glifo = mascara_glifo.filter(ImageFilter.MinFilter(3))
+            base_glifo = color_activo if activa_paso else (cor_numero if es_paso else cor_nucleo)
+            tinta_glifo = tuple(int(c + (255 - c) * 0.8) for c in base_glifo)
+            capa_texto.paste(Image.new("RGBA", placa.size, tinta_glifo + (255,)), (0, 0), nucleo_glifo)
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             if es_paso:
                 # Mismo tamaño en todos los pasos: el mayor en el que el nombre más largo cabe en una o dos líneas.
@@ -6712,7 +6766,7 @@ def _boton_menu_ra(
                 placa = placa.transform(placa.size, Image.QUAD, esquinas, resample=Image.BICUBIC)
             if marca:
                 # Aura de neón por fuera de cada tecla: cian en la activa (y late), color de la tecla en las demás.
-                pad_aura = 20
+                pad_aura = 24
                 pulso_aura = (math.sin(estado.get("fase", 0.0)) + 1) / 2
                 aura = Image.new("RGBA", (lw + 4 + 2 * pad_aura, lh + 14 + 2 * pad_aura), (0, 0, 0, 0))
                 puntos_aura = _cortado(pad_aura, pad_aura, pad_aura + lw - 1, pad_aura + lh - 1)
@@ -6723,22 +6777,34 @@ def _boton_menu_ra(
                 else:
                     color_aura, alfa_aura = cor_neon, 255
                 cerrado_aura = puntos_aura + [puntos_aura[0]]
-                # Neón en capas: resplandor ancho de color, tubo más firme y un núcleo casi blanco.
-                bloom = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=(28 if en_hover else 16))
-                bloom = bloom.filter(ImageFilter.GaussianBlur(13 if en_hover else 9))
-                bloom = Image.alpha_composite(bloom, bloom)
+                # Neón realista: halo en capas con caída suave, tubo de color y núcleo casi blanco.
+                halo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
+                for ancho_h, desenfoque, alfa_h in ((8, 3, 0.9), (14, 6, 0.6), (22, 10, 0.34)):
+                    if en_hover:
+                        ancho_h, desenfoque = ancho_h + 8, desenfoque + 3
+                    capa_h = Image.new("RGBA", aura.size, (0, 0, 0, 0))
+                    ImageDraw.Draw(capa_h).line(
+                        cerrado_aura,
+                        fill=color_aura + (int(min(255, alfa_aura * alfa_h * (1.3 if en_hover else 1.0))),),
+                        width=ancho_h,
+                    )
+                    halo = Image.alpha_composite(halo, capa_h.filter(ImageFilter.GaussianBlur(desenfoque)))
+                # Dentro del cristal el halo se atenúa: la luz se ve sobre todo hacia afuera.
+                dentro = Image.new("L", aura.size, 0)
+                ImageDraw.Draw(dentro).rectangle((pad_aura + 2, pad_aura + 2, pad_aura + lw - 3, pad_aura + lh - 3), fill=255)
+                r_h, g_h, b_h, a_h = halo.split()
+                a_h = Image.composite(a_h.point(lambda v: int(v * 0.4)), a_h, dentro)
+                halo = Image.merge("RGBA", (r_h, g_h, b_h, a_h))
                 tubo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=4)
-                tubo = tubo.filter(ImageFilter.GaussianBlur(1.5))
+                ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=5)
+                tubo = tubo.filter(ImageFilter.GaussianBlur(0.9))
                 nucleo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                claro = tuple(int(c + (255 - c) * 0.85) for c in color_aura)
-                ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=3)
-                aura = Image.alpha_composite(bloom, tubo)
+                claro = tuple(int(c + (255 - c) * 0.88) for c in color_aura)
+                ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=2)
+                aura = Image.alpha_composite(halo, tubo)
                 aura = Image.alpha_composite(aura, nucleo)
                 foto_aura = ImageTk.PhotoImage(aura)
                 estado["foto_aura"] = foto_aura
-                lienzo.create_image(14 - pad_aura, centro - lh / 2 + y_extra - pad_aura, image=foto_aura, anchor="nw")
             foto_letra = ImageTk.PhotoImage(placa)
             estado["foto_letra"] = foto_letra
             x_placa = 14
@@ -6746,6 +6812,8 @@ def _boton_menu_ra(
                 x_placa, centro - lh / 2 + y_extra,
                 image=foto_letra, anchor="nw",
             )
+            # El tubo de neón va por encima del cristal, como una luz real.
+            lienzo.create_image(14 - pad_aura, centro - lh / 2 + y_extra - pad_aura, image=foto_aura, anchor="nw")
             x_texto = x_placa + lw + 12
         if not marca:
             lienzo.create_text(
@@ -6781,7 +6849,7 @@ def _boton_menu_ra(
             max(-1.0, min(1.0, evento.x / ancho_l * 2 - 1)),
             max(-1.0, min(1.0, evento.y / alto_l * 2 - 1)),
         )
-        dibujar()
+        # La inclinación no se usa: no hace falta redibujar en cada movimiento del mouse.
 
     def al_presionar(_evento=None):
         estado["presionado"] = True
@@ -6796,13 +6864,13 @@ def _boton_menu_ra(
         """Redibuja el paso seleccionado para que su resplandor pulse."""
         try:
             if estado["activo"] and lienzo.winfo_exists():
-                estado["fase"] = estado.get("fase", 0.0) + 0.2
+                estado["fase"] = estado.get("fase", 0.0) + 0.36
                 dibujar()
-            lienzo.after(60, latir)
+            lienzo.after(110, latir)
         except tk.TclError:
             pass
 
-    lienzo.after(60, latir)
+    lienzo.after(110, latir)
     lienzo.bind("<Configure>", dibujar)
     lienzo.bind("<Motion>", al_mover)
     lienzo.bind("<Enter>", al_entrar)
