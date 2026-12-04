@@ -18380,7 +18380,7 @@ def _armar_iexc(ventana):
         fila = tk.Frame(panel, bg="#000000")
         fila.pack(fill="x", padx=16, pady=(8, 4))
         tk.Label(
-            fila, text=texto_titulo, bg="#000000", fg="#FFFFFF",
+            fila, text=texto_titulo, bg="#000000", fg="#00FFFF",
             font=("Consolas", 9, "bold"),
         ).pack(side="left")
 
@@ -18587,7 +18587,7 @@ def _armar_iexc(ventana):
         color_linea = "#8A8F98"
         marco = tk.Frame(cuerpo, bg=color_linea)
         marco.pack(anchor="w", pady=(14, 6))
-        encabezados = ["Fase", "Tipo de\nmedición", "Terminal a\nenergizar",
+        encabezados = ["Fase", "Tipo de\nmedición", "Terminal Energizada\nHV",
                        "Terminal de\nmedición", "Terminales\nflotadas"]
         if hay_aterrizadas:
             encabezados.append("Terminales\naterrizadas")
@@ -18599,17 +18599,33 @@ def _armar_iexc(ventana):
             ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
 
         celdas = {}
+        estado_parpadeo = {"fase": 0.0}
 
         def resaltar(_evento=None):
             elegido = par_actual()
             for i, widgets in celdas.items():
-                fondo_fila = "#FEE2E2" if i == elegido else "#FFFFFF"
                 for w in widgets:
+                    if i == elegido:
+                        fase = (estado_parpadeo["fase"] % 1.0)
+                        fondo_fila = "#FEE2E2" if fase < 0.5 else "#FFFFFF"
+                    else:
+                        fondo_fila = "#FFFFFF"
                     w.configure(bg=fondo_fila)
+
+        def latir_fila():
+            try:
+                if cuerpo.winfo_exists():
+                    estado_parpadeo["fase"] += 0.36
+                    resaltar()
+                    cuerpo.after(110, latir_fila)
+            except tk.TclError:
+                pass
 
         def elegir(i):
             seleccion.set(i)
             resaltar()
+
+        latir_fila()
 
         fila_tabla = 1
         for tipo in tipos:
@@ -18633,8 +18649,8 @@ def _armar_iexc(ventana):
                 valores.append(prueba[3])
                 widgets_fila = celdas.setdefault(i, [])
                 for col, valor in enumerate(valores, start=2):
-                    # Terminal HV que se energiza en negro; terminales flotadas en rojo.
-                    tinta = IEXC_FLOTADO_ROJO if col == 4 else "#111111"
+                    # Terminal HV que se energiza en azul bold; terminales flotadas en rojo.
+                    tinta = IEXC_UST_AZUL if col == 2 else (IEXC_FLOTADO_ROJO if col == 4 else "#111111")
                     celda = tk.Label(
                         marco, text=_sub_iexc(valor), bg="#FFFFFF", fg=tinta,
                         font=("Segoe UI", 11, "bold" if col in (2, 4) else "normal"),
