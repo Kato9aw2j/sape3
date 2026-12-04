@@ -6477,7 +6477,7 @@ def _boton_menu_ra(
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
-                lw = 130 if sin_numero else 268
+                lw = 130 if sin_numero else 280
             else:
                 # Ancho de la tecla ajustado al texto (más un margen a cada lado).
                 fuente_medida_letra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
@@ -6487,7 +6487,7 @@ def _boton_menu_ra(
             lh = 64 if (es_paso and not sin_numero) else 60
             x_marca = 46 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 10
-            x_nombre_ini = (None if sin_numero else 98) if es_paso else None
+            x_nombre_ini = (None if sin_numero else 92) if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
@@ -6636,14 +6636,30 @@ def _boton_menu_ra(
             )
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             if es_paso:
-                # Mismo tamaño en todos los pasos: el mayor que cabe en el nombre más largo.
-                texto_ref = texto.upper() if sin_numero else "DIAGRAMAS DE BLOQUES"
+                # Mismo tamaño en todos los pasos: el mayor en el que el nombre más largo cabe en una o dos líneas.
+                def _anchura_nombre(t, f):
+                    return sum(f.getlength(ch) for ch in t) + (len(t) - 1)
+
+                def _partir_nombre(t, f):
+                    if _anchura_nombre(t, f) <= disponible_nombre:
+                        return [t]
+                    palabras = t.split()
+                    mejor = None
+                    for corte_i in range(1, len(palabras)):
+                        a = " ".join(palabras[:corte_i])
+                        b = " ".join(palabras[corte_i:])
+                        ancho_max = max(_anchura_nombre(a, f), _anchura_nombre(b, f))
+                        if mejor is None or ancho_max < mejor[0]:
+                            mejor = (ancho_max, [a, b])
+                    return mejor[1] if mejor else [t]
+
                 disponible_nombre = lw - (x_nombre_ini or 8) - 16
-                tam_nombre = 14
+                tam_nombre = 16
                 while tam_nombre > 8:
                     fuente_prueba = _orbitron(tam_nombre, "Bold")
-                    ancho_prueba = sum(fuente_prueba.getlength(ch) for ch in texto_ref) + (len(texto_ref) - 1)
-                    if ancho_prueba <= disponible_nombre:
+                    partes_prueba = [texto.upper()] if sin_numero else _partir_nombre("DIAGRAMAS DE BLOQUES", fuente_prueba)
+                    cabe = all(_anchura_nombre(p, fuente_prueba) <= disponible_nombre for p in partes_prueba)
+                    if cabe and len(partes_prueba) * tam_nombre * 1.15 <= lh - 14:
                         break
                     tam_nombre -= 1
                 fuente_nombre_tecla = _orbitron(tam_nombre, "Bold")
@@ -6651,14 +6667,21 @@ def _boton_menu_ra(
                 fuente_nombre_tecla = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
             texto_tecla = texto.upper()
             separacion = 1 if es_paso else 2
-            ancho_nombre = sum(fuente_nombre_tecla.getlength(ch) for ch in texto_tecla) + separacion * (len(texto_tecla) - 1)
-            x_nombre = x_nombre_ini if x_nombre_ini is not None else lw / 2 - ancho_nombre / 2
-            for ch in texto_tecla:
+            lineas_nombre = [texto_tecla] if (sin_numero or not es_paso) else _partir_nombre(texto_tecla, fuente_nombre_tecla)
+            paso_linea = fuente_nombre_tecla.size * 1.15
+            caracteres_nombre = []
+            for indice_linea, linea_nombre in enumerate(lineas_nombre):
+                ancho_linea = sum(fuente_nombre_tecla.getlength(ch) for ch in linea_nombre) + separacion * (len(linea_nombre) - 1)
+                x_nombre = x_nombre_ini if x_nombre_ini is not None else lw / 2 - ancho_linea / 2
+                y_linea = y_nombre + (indice_linea - (len(lineas_nombre) - 1) / 2) * paso_linea
+                for ch in linea_nombre:
+                    caracteres_nombre.append((ch, x_nombre, y_linea))
+                    x_nombre += fuente_nombre_tecla.getlength(ch) + separacion
+            for ch, x_nombre, y_linea in caracteres_nombre:
                 ImageDraw.Draw(capa_texto).text(
-                    (x_nombre, y_nombre), ch, font=fuente_nombre_tecla,
+                    (x_nombre, y_linea), ch, font=fuente_nombre_tecla,
                     fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else (255, 218, 168, 255))))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
-                x_nombre += fuente_nombre_tecla.getlength(ch) + separacion
             placa = Image.alpha_composite(placa, capa_texto)
             # Inclinación 3D que sigue al mouse (solo en los pasos 01 a 04).
             tilt_x, tilt_y = (0.0, 0.0)
