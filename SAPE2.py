@@ -18380,7 +18380,7 @@ def _armar_iexc(ventana):
                 ("Fases", "fases", ("Trifásico", "Monofásico")),
                 ("Conexión", "conexion", CONEXIONES_IEXC),
                 ("Gerencia", "gerencia", None),
-                ("Subárea", "subarea", None),
+                ("Zona", "subarea", None),
                 ("Subestación", "subestacion", None),
                 ("Nomenclatura", "nomenclatura", None),
                 ("Marca", "marca", None),
@@ -18393,15 +18393,6 @@ def _armar_iexc(ventana):
                 ("%Z", "pz", None),
                 ("No. de taps", "taps", None),
                 ("kV de prueba", "kv_prueba", None),
-            )),
-            ("ORDEN Y CAUSA", (
-                ("Orden de trabajo", "orden_trabajo", None),
-                ("Fecha", "fecha", None),
-                ("Causa", "causa", ("Mantenimiento", "Puesta en servicio", "Salida o disparo")),
-            )),
-            ("EQUIPO DE PRUEBA", (
-                ("Modelo", "modelo", None),
-                ("Calibración", "calibracion", None),
             )),
             ("CONDICIONES", (
                 ("Temp. ambiente (°C)", "temp_ambiente", None),
