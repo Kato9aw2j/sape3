@@ -18042,6 +18042,9 @@ IEXC_AZUL = "#DC2626"  # (nombre histórico: ahora es el rojo del módulo)
 IEXC_AZUL_OSCURO = "#7F1D1D"
 IEXC_AZUL_CLARO = "#FCA5A5"
 IEXC_FONDO = "#F5F2EB"  # mismo fondo crema que RA, FP y TTR
+# Método UST (ST-CT-003, 3.4): conexión energizada a 10 kV en azul y bornes flotados en rojo.
+IEXC_UST_AZUL = "#2563EB"
+IEXC_FLOTADO_ROJO = "#DC2626"
 IEXC_TEXTO = "#1A202C"
 IEXC_GRIS = "#596573"
 IEXC_TOLERANCIA = 5.0
@@ -18059,7 +18062,7 @@ IEXC_ANEXOS = (
 IEXC_TITULOS = {
     1: ("Datos del equipo", "Placa del transformador y condiciones de la prueba."),
     2: ("Selección de pruebas", "Elija la medición y la fase; revise sus terminales de conexión."),
-    3: ("Diagrama de conexión", "Terminales a energizar, medir y aterrizar."),
+    3: ("Diagrama de conexión", "Modo UST a 10 kV: HV energiza, LV roja mide, LV azul aterriza."),
     4: ("Captura de lecturas", "Corriente de excitación por tap, en mA."),
     "A": ("Formato de datos (Anexo A)", "Registro de la prueba según ST-CT-003."),
     "B": ("Métodos de desmagnetización (Anexo B)", "Antes de medir, desmagnetice el núcleo si es necesario."),
@@ -18552,6 +18555,11 @@ def _armar_iexc(ventana):
             cuerpo, text=f"{datos['tipo_equipo'].get()}  ·  {descripcion}",
             bg=IEXC_FONDO, fg="#334155", font=("Segoe UI", 14, "bold"),
         ).pack(anchor="w", pady=(0, 6))
+        tk.Label(
+            cuerpo,
+            text=f"MODO DE PRUEBA: UST (espécimen no aterrizado)  ·  {datos['kv_prueba'].get() or '10'} kV",
+            bg=IEXC_UST_AZUL, fg="#FFFFFF", font=("Segoe UI", 11, "bold"), padx=14, pady=6,
+        ).pack(anchor="w", pady=(0, 4))
 
         opciones = tk.Frame(cuerpo, bg=IEXC_FONDO)
         opciones.pack(anchor="w", fill="x")
@@ -18633,9 +18641,12 @@ def _armar_iexc(ventana):
                 valores.append(prueba[3])
                 widgets_fila = celdas.setdefault(i, [])
                 for col, valor in enumerate(valores, start=2):
+                    # Energizar a 10 kV (UST) en azul; terminales flotadas en rojo.
+                    tinta = IEXC_UST_AZUL if col == 2 else (IEXC_FLOTADO_ROJO if col == 4 else "#111111")
                     celda = tk.Label(
-                        marco, text=_sub_iexc(valor), bg="#FFFFFF", fg="#111111",
-                        font=("Segoe UI", 11), padx=14, pady=8, cursor="hand2",
+                        marco, text=_sub_iexc(valor), bg="#FFFFFF", fg=tinta,
+                        font=("Segoe UI", 11, "bold" if col in (2, 4) else "normal"),
+                        padx=14, pady=8, cursor="hand2",
                     )
                     celda.grid(row=fila_tabla, column=col, sticky="nsew", padx=1, pady=1)
                     celda.bind("<Button-1>", lambda _e, i=i: elegir(i))
@@ -18676,9 +18687,11 @@ def _armar_iexc(ventana):
                 "deben dejar flotados. Si el secundario está aterrizado, dejar aterrizado X0."
             ))
         notas.append(
-            "Prueba a 10 kV, 60 Hz (si no se alcanza, usar 2.5, 5.0 ó 7.5 kV: la mayor posible). "
-            "Terminal HV energiza; terminal LV roja mide; terminal LV azul aterriza. "
-            "Cada devanado se mide en forma directa e inversa en todas las posiciones del cambiador."
+            "Método UST con equipo de factor de potencia de 10 kV o mayor (si no se alcanza, usar "
+            "2.5, 5.0 ó 7.5 kV: la mayor posible). La terminal HV aplica la tensión (azul); la terminal "
+            "LV roja mide; la terminal LV azul aterriza el otro devanado en delta; los bornes "
+            "flotados van en rojo. Cada devanado se mide en forma directa e inversa en todas las "
+            "posiciones del cambiador."
         )
         notas.append(
             "La fase marcada se usa en el diagrama de conexión (03) y en la captura de lecturas (04)."
@@ -18694,8 +18707,13 @@ def _armar_iexc(ventana):
         directa, inversa = pares()[indice]
         conexion = clave_prueba()
         medicion = datos["medicion"].get()
+        kv = datos["kv_prueba"].get() or "10"
+        tk.Label(
+            cuerpo, text=f"MODO DE PRUEBA: UST (espécimen no aterrizado)  ·  {kv} kV",
+            bg=IEXC_UST_AZUL, fg="#FFFFFF", font=("Segoe UI", 11, "bold"), padx=14, pady=6,
+        ).pack(anchor="w", pady=(0, 8))
         lienzo = tk.Canvas(
-            cuerpo, width=760, height=360, bg="#FFFFFF",
+            cuerpo, width=760, height=470, bg="#FFFFFF",
             highlightthickness=1, highlightbackground="#CBD5E1",
         )
         lienzo.pack(anchor="w")
@@ -18713,17 +18731,25 @@ def _armar_iexc(ventana):
         for i, terminal in enumerate(terminales):
             x = 760 * (i + 1) / (len(terminales) + 1)
             if terminal in energizan:
-                color, rotulo = IEXC_AZUL, "ENERGIZAR 10 kV"
+                color, rotulo = IEXC_UST_AZUL, f"ENERGIZAR {kv} kV (HV)"
             elif terminal in miden:
                 color, rotulo = "#0F172A", "MEDIR Ie (LV roja)"
             elif terminal in aterrizados:
                 color, rotulo = "#64748B", "ATERRIZADO (LV azul)"
             else:
-                color, rotulo = "#CBD5E1", "FLOTADO"
-            lienzo.create_line(x, 82, x, 150, fill="#64748B", width=3)
-            lienzo.create_oval(x - 22, 38, x + 22, 82, fill=color, outline=IEXC_AZUL_OSCURO, width=2)
-            lienzo.create_text(x, 60, text=terminal, fill="#FFFFFF" if color != "#CBD5E1" else IEXC_TEXTO, font=("Consolas", 11, "bold"))
+                color, rotulo = IEXC_FLOTADO_ROJO, "FLOTADO"
+            lienzo.create_line(x, 82, x, 150, fill=color, width=4)
+            lienzo.create_oval(x - 22, 38, x + 22, 82, fill=color, outline=color, width=2)
+            lienzo.create_text(x, 60, text=terminal, fill="#FFFFFF", font=("Consolas", 11, "bold"))
             lienzo.create_text(x, 22, text=rotulo, fill=IEXC_GRIS, font=("Segoe UI", 8, "bold"))
+        # Bornes del secundario: van flotados (en rojo) en las pruebas de excitación.
+        secundarias = [t for t in activa[4].split() if t.startswith("X")]
+        for i, terminal in enumerate(secundarias):
+            x = 760 * (i + 1) / (len(secundarias) + 1)
+            lienzo.create_line(x, 270, x, 300, fill=IEXC_FLOTADO_ROJO, width=4)
+            lienzo.create_oval(x - 22, 300, x + 22, 344, fill=IEXC_FLOTADO_ROJO, outline=IEXC_FLOTADO_ROJO, width=2)
+            lienzo.create_text(x, 322, text=terminal, fill="#FFFFFF", font=("Consolas", 11, "bold"))
+            lienzo.create_text(x, 358, text="FLOTADO", fill=IEXC_GRIS, font=("Segoe UI", 8, "bold"))
         lineas_prueba = []
         if medicion in ("Directa", "Ambas"):
             lineas_prueba.append(("directa", directa))
@@ -18731,7 +18757,7 @@ def _armar_iexc(ventana):
             lineas_prueba.append(("inversa", inversa))
         for k, (nombre_p, prueba_p) in enumerate(lineas_prueba):
             lienzo.create_text(
-                380, 300 + 25 * k,
+                380, 392 + 25 * k,
                 text=(
                     f"Prueba {nombre_p}: energizar {prueba_p[1]} · medir {prueba_p[2]}"
                     f"   Ie: {prueba_p[3]}"
@@ -18740,10 +18766,25 @@ def _armar_iexc(ventana):
                 font=("Consolas", 11, "bold") if k == 0 else ("Consolas", 10),
             )
         lienzo.create_text(
-            380, 348,
-            text="Terminal LV azul: aterrizar. Terminal LV roja: medición.",
+            380, 448,
+            text="Terminal LV azul: aterrizar. Terminal LV roja: medición. X0*: aterrizar si el devanado de baja es estrella.",
             fill=IEXC_GRIS, font=("Segoe UI", 9),
         )
+        leyenda = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        leyenda.pack(anchor="w", pady=(8, 0))
+        for color_l, texto_l in (
+            (IEXC_UST_AZUL, f"Energizado a {kv} kV (UST)"),
+            (IEXC_FLOTADO_ROJO, "Bornes flotados"),
+            ("#0F172A", "Medición (LV roja)"),
+            ("#64748B", "Aterrizado (LV azul)"),
+        ):
+            tk.Label(
+                leyenda, text="●", bg=IEXC_FONDO, fg=color_l, font=("Segoe UI", 14),
+            ).pack(side="left")
+            tk.Label(
+                leyenda, text=texto_l, bg=IEXC_FONDO, fg=IEXC_TEXTO,
+                font=("Segoe UI", 10), padx=0,
+            ).pack(side="left", padx=(2, 18))
 
     def paso_captura(cuerpo):
         indice = par_actual()
@@ -18754,7 +18795,7 @@ def _armar_iexc(ventana):
                 (f"Fase {chr(65 + indice)} · " if len(pares()) > 1 else "")
                 + (f"directa {directa[3]} · " if datos["medicion"].get() in ("Directa", "Ambas") else "")
                 + (f"inversa {inversa[3]} · " if datos["medicion"].get() in ("Inversa", "Ambas") else "")
-                + f"{datos['kv_prueba'].get() or '10'} kV"
+                + f"{datos['kv_prueba'].get() or '10'} kV · modo UST"
             ),
             bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 11, "bold"),
         ).pack(anchor="w", pady=(0, 4))
