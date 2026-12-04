@@ -6235,13 +6235,17 @@ def _boton_paso_3d(
 
 def _boton_menu_ra(
     panel, texto, comando, marca="", texto_naranja=False, tema="naranja",
-    fondo="#1C2128", ancho=None,
+    fondo="#1C2128", ancho=None, estilo_paso=False,
 ):
     """Tecla en relieve: naranja en RA, verde en FP y neón en TTR."""
     from PIL import Image, ImageDraw, ImageTk
 
+    # estilo_paso: tecla con el dibujo de los pasos 01-04, sin número visible.
+    if estilo_paso and not marca:
+        marca = " "
+
     # Las teclas con letra (A, B, C) son el doble de grandes.
-    alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
+    alto_tecla = (92 if (str(marca).isdigit() or estilo_paso) else 78) if marca else 58
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 140, 0)))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
@@ -6467,7 +6471,7 @@ def _boton_menu_ra(
             # Misma caja y el mismo resplandor cian que el chip de número,
             # nada más que con una letra en vez de un dígito.
             from PIL import ImageFont, ImageFilter
-            es_paso = str(marca).isdigit()
+            es_paso = str(marca).isdigit() or estilo_paso
             if es_paso:
                 fuente_medida = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "ShareTechMono-Regular.ttf"), 11)
                 ancho_texto_paso = sum(fuente_medida.getlength(ch) for ch in texto.upper()) + 1.5 * (len(texto) - 1)
@@ -6481,7 +6485,7 @@ def _boton_menu_ra(
             lh = 64 if es_paso else 60
             x_marca = 46 if es_paso else lw / 2
             y_marca = lh / 2 if es_paso else lh / 2 - 10
-            x_nombre_ini = 98 if es_paso else None
+            x_nombre_ini = (98 if marca.strip() else 24) if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else "#00FFFF")))))
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
@@ -12046,7 +12050,7 @@ class AppSAPE(tk.Tk):
         _boton_menu_ra(
             panel_lateral, "MODOS DE PRUEBA",
             lambda: self.mostrar_modos_ttr(ventana),
-            tema="morado_recurso", fondo=fondo_lateral,
+            tema="neon_morado", estilo_paso=True, fondo=fondo_lateral,
         )
         _boton_menu_ra(
             panel_lateral, "FORMATOS",
