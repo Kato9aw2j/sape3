@@ -7473,7 +7473,7 @@ class AppSAPE(tk.Tk):
         _boton_menu_ra(
             menu_lateral, "MODOS DE PRUEBA",
             lambda: self.mostrar_modos_prueba_aislamiento(ventana),
-            texto_naranja=True,
+            texto_naranja=True, estilo_paso=True, fondo="#000000",
         )
         _boton_menu_ra(
             menu_lateral, "FORMATOS",
@@ -13976,7 +13976,7 @@ class AppSAPE(tk.Tk):
         _boton_menu_ra(
             menu_lateral, "MODOS DE PRUEBA",
             lambda: self.mostrar_modos_fp(ventana),
-            texto_naranja=True, tema="verde",
+            texto_naranja=True, tema="verde", estilo_paso=True, fondo="#000000",
         )
         for marca_recurso, texto_recurso, abrir in (
             ("A", "FORMATOS", self.mostrar_anexo_a_fp),
