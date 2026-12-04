@@ -6514,7 +6514,7 @@ def _boton_menu_ra(
                 color_letra = "#00E5FF"
             # Con el cursor encima, el neón de la tecla se vuelve más claro e intenso.
             en_hover = cara == "hover" and not activa_paso
-            claro_hover = tuple(int(c + (255 - c) * 0.4) for c in cor_neon)
+            claro_hover = tuple(int(c + (255 - c) * 0.75) for c in cor_neon)
             if en_hover:
                 cor_borde_tecla, cor_resplandor_tecla = claro_hover, claro_hover
             y_extra = 0
@@ -6602,6 +6602,10 @@ def _boton_menu_ra(
             borde_img = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ImageDraw.Draw(borde_img).line(puntos_borde + [puntos_borde[0]], fill=cor_borde_tecla + (255,), width=2)
             placa = Image.alpha_composite(placa, borde_img)
+            if en_hover:
+                # Tinte de luz sobre toda la tecla, para que el encendido se note.
+                tinte = Image.new("RGBA", placa.size, cor_neon + (70,))
+                placa = Image.alpha_composite(placa, tinte)
             if activa_paso:
                 # Pulso cian: el resplandor del paso seleccionado sube y baja.
                 pulso = (math.sin(estado.get("fase", 0.0)) + 1) / 2
@@ -6715,8 +6719,8 @@ def _boton_menu_ra(
                 cerrado_aura = puntos_aura + [puntos_aura[0]]
                 # Neón en capas: resplandor ancho de color, tubo más firme y un núcleo casi blanco.
                 bloom = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=16)
-                bloom = bloom.filter(ImageFilter.GaussianBlur(9))
+                ImageDraw.Draw(bloom).line(cerrado_aura, fill=color_aura + (alfa_aura,), width=(28 if en_hover else 16))
+                bloom = bloom.filter(ImageFilter.GaussianBlur(13 if en_hover else 9))
                 bloom = Image.alpha_composite(bloom, bloom)
                 tubo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
                 ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=4)
