@@ -18146,7 +18146,11 @@ RUTA_LECTURAS_IEXC = Path(__file__).with_name("lecturas_iexc.json")
 def _logo_neon_iexc(texto, tam=16, marco=True):
     """Texto en neón cian dentro de una imagen, como los logos de RA y TTR."""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
-    fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+    try:
+        fuente = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "Orbitron.ttf"), tam)
+        fuente.set_variation_by_name("Bold")
+    except:
+        fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
     sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     caja = sonda.textbbox((0, 0), texto, font=fuente)
     ancho = caja[2] - caja[0] + 22
