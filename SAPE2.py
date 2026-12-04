@@ -18308,14 +18308,21 @@ def _armar_iexc(ventana):
     foto_clave = _logo_neon_iexc("ST-CT-003", 16)
     refs.append(foto_clave)
     tk.Label(barra, image=foto_clave, bg="#000000", bd=0).pack(side="left", padx=(16, 8))
-    tk.Label(
-        barra,
-        text=(
-            "PROCEDIMIENTO PARA LA MEDICIÓN DE CORRIENTE DE EXCITACIÓN\n"
-            "EN TRANSFORMADORES DE POTENCIA"
-        ),
-        bg="#12161A", fg="#A0AEC0", font=("Orbitron", 8, "bold"), justify="left",
-    ).pack(side="left", padx=(8, 0))
+    ruta_fuente_barra = Path(__file__).with_name("fonts") / "Orbitron.ttf"
+    try:
+        fuente_barra = ImageFont.truetype(str(ruta_fuente_barra), 8)
+        fuente_barra.set_variation_by_name("Bold")
+    except:
+        fuente_barra = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 8)
+    texto_barra = "PROCEDIMIENTO PARA LA MEDICIÓN DE CORRIENTE DE EXCITACIÓN\nEN TRANSFORMADORES DE POTENCIA"
+    sonda_barra = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    bbox_barra = sonda_barra.textbbox((0, 0), "PROCEDIMIENTO PARA LA MEDICIÓN", font=fuente_barra)
+    ancho_barra, alto_barra = 600, bbox_barra[3] - bbox_barra[1] + 20
+    img_barra = Image.new("RGB", (ancho_barra, alto_barra), (18, 22, 26))
+    ImageDraw.Draw(img_barra).text((4, 2), texto_barra, font=fuente_barra, fill=(160, 174, 192), anchor="lt")
+    foto_barra = PIL_ImageTk.PhotoImage(img_barra)
+    ventana._titulo_barra_foto = foto_barra
+    tk.Label(barra, image=foto_barra, bg="#12161A", bd=0).pack(side="left", padx=(8, 0))
     ventana._refs_iexc = refs
 
     panel = tk.Frame(ventana, bg="#000000", width=320)
@@ -18328,10 +18335,21 @@ def _armar_iexc(ventana):
     foto_sape_lateral = _logo_neon_iexc("[ S.A.P.E. ]", 32, marco=False)
     refs.append(foto_sape_lateral)
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
-    tk.Label(
-        panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#EF4444",
-        font=("Orbitron", 11, "bold"),
-    ).pack(pady=(6, 8))
+    from PIL import Image, ImageDraw, ImageFont, ImageTk as PIL_ImageTk
+    ruta_fuente_exc = Path(__file__).with_name("fonts") / "Orbitron.ttf"
+    try:
+        fuente_exc = ImageFont.truetype(str(ruta_fuente_exc), 11)
+        fuente_exc.set_variation_by_name("Bold")
+    except:
+        fuente_exc = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 11)
+    sonda_exc = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    bbox_exc = sonda_exc.textbbox((0, 0), "CORRIENTE DE EXCITACIÓN", font=fuente_exc)
+    ancho_exc, alto_exc = bbox_exc[2] - bbox_exc[0] + 4, bbox_exc[3] - bbox_exc[1] + 4
+    img_exc = Image.new("RGB", (ancho_exc, alto_exc), (0, 0, 0))
+    ImageDraw.Draw(img_exc).text((-bbox_exc[0] + 2, -bbox_exc[1] + 2), "CORRIENTE DE EXCITACIÓN", font=fuente_exc, fill=(239, 68, 68))
+    foto_exc = PIL_ImageTk.PhotoImage(img_exc)
+    ventana._titulo_exc_foto = foto_exc
+    tk.Label(panel, image=foto_exc, bg="#000000", bd=0).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
         panel, bg="#000000", highlightbackground="#1F2937", highlightthickness=1,
     )
@@ -18377,12 +18395,27 @@ def _armar_iexc(ventana):
     ventana.bind("<MouseWheel>", rueda_iexc)
 
     def titulo_lateral(texto_titulo):
+        from PIL import Image, ImageDraw, ImageFont, ImageTk
         fila = tk.Frame(panel, bg="#000000")
         fila.pack(fill="x", padx=16, pady=(8, 4))
-        tk.Label(
-            fila, text=texto_titulo, bg="#000000", fg="#00FFFF",
-            font=("Orbitron", 11, "bold"),
-        ).pack(side="left")
+
+        color_texto = "#00FFFF" if texto_titulo in ("PROCESO DE PRUEBA", "RECURSOS") else "#EF4444"
+        ruta_fuente = Path(__file__).with_name("fonts") / "Orbitron.ttf"
+        try:
+            fuente = ImageFont.truetype(str(ruta_fuente), 11)
+            fuente.set_variation_by_name("Bold")
+        except:
+            fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 11)
+
+        sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+        bbox = sonda.textbbox((0, 0), texto_titulo, font=fuente)
+        ancho, alto = bbox[2] - bbox[0] + 4, bbox[3] - bbox[1] + 4
+
+        img = Image.new("RGB", (ancho, alto), (0, 0, 0))
+        ImageDraw.Draw(img).text((-bbox[0] + 2, -bbox[1] + 2), texto_titulo, font=fuente, fill=tuple(int(color_texto[i:i+2], 16) for i in (1, 3, 5)))
+        foto = ImageTk.PhotoImage(img)
+        ventana._titulo_foto = foto
+        tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
     titulo_lateral("PROCESO DE PRUEBA")
     for indice, (marca, nombre) in enumerate(IEXC_PASOS, start=1):
