@@ -18047,7 +18047,7 @@ IEXC_GRIS = "#596573"
 IEXC_TOLERANCIA = 5.0
 IEXC_PASOS = (
     ("01", "DATOS DEL EQUIPO"),
-    ("02", "SELECCIÓN DE PRUEBA"),
+    ("02", "SELECCIÓN DE PRUEBAS"),
     ("03", "DIAGRAMA DE CONEXIÓN"),
     ("04", "CAPTURA DE LECTURAS"),
 )
@@ -18058,7 +18058,7 @@ IEXC_ANEXOS = (
 )
 IEXC_TITULOS = {
     1: ("Datos del equipo", "Placa del transformador y condiciones de la prueba."),
-    2: ("Selección de prueba", "Elija la fase a medir: directa e inversa."),
+    2: ("Selección de pruebas", "Elija la medición y la fase; revise sus terminales de conexión."),
     3: ("Diagrama de conexión", "Terminales a energizar, medir y aterrizar."),
     4: ("Captura de lecturas", "Corriente de excitación por tap, en mA."),
     "A": ("Formato de datos (Anexo A)", "Registro de la prueba según ST-CT-003."),
@@ -18066,28 +18066,77 @@ IEXC_TITULOS = {
     "C": ("Resumen (Anexo C)", "Resumen del procedimiento ST-CT-003."),
 }
 CONEXIONES_IEXC = ("Monofásico", "Estrella", "Delta")
-# Pares (directa, inversa) por fase, según las figuras 3 a 5 del ST-CT-003.
-# Cada prueba: (tipo, terminal a energizar, terminal de medición, etiqueta).
+# Pares (directa, inversa) por fase, según las figuras 3 a 6 del ST-CT-003.
+# Cada prueba: (tipo, terminal a energizar, terminal de medición, Ie medida,
+#               terminales flotadas, terminales aterrizadas).
+# En "Delta alterno" (figura 6) la tercera fila inversa del procedimiento repite
+# "H2, H3"; aquí se usa "H3, H1", que es la que corresponde a medir en H2.
+_X3_IEXC = "X1 X2 X3"
 PRUEBAS_IEXC = {
     "Monofásico": (
-        (("Directa", "H1", "H2", "H1-H2"), ("Inversa", "H2", "H1", "H2-H1")),
+        (
+            ("Directa", "H1", "H2", "H1-H2", "X1 X2", "—"),
+            ("Inversa", "H2", "H1", "H2-H1", "X1 X2", "—"),
+        ),
     ),
     "Estrella": (
-        (("Directa", "H1", "H0", "H1-H0"), ("Inversa", "H0", "H1", "H0-H1")),
-        (("Directa", "H2", "H0", "H2-H0"), ("Inversa", "H0", "H2", "H0-H2")),
-        (("Directa", "H3", "H0", "H3-H0"), ("Inversa", "H0", "H3", "H0-H3")),
+        (
+            ("Directa", "H1", "H0", "H1-H0", "H2 H3 " + _X3_IEXC, "X0*"),
+            ("Inversa", "H0", "H1", "H0-H1", "H2 H3 " + _X3_IEXC, "X0*"),
+        ),
+        (
+            ("Directa", "H2", "H0", "H2-H0", "H1 H3 " + _X3_IEXC, "X0*"),
+            ("Inversa", "H0", "H2", "H0-H2", "H1 H3 " + _X3_IEXC, "X0*"),
+        ),
+        (
+            ("Directa", "H3", "H0", "H3-H0", "H1 H2 " + _X3_IEXC, "X0*"),
+            ("Inversa", "H0", "H3", "H0-H3", "H1 H2 " + _X3_IEXC, "X0*"),
+        ),
     ),
     "Delta": (
-        (("Directa", "H1", "H2", "H1-H2"), ("Inversa", "H2", "H1", "H2-H1")),
-        (("Directa", "H2", "H3", "H2-H3"), ("Inversa", "H3", "H2", "H3-H2")),
-        (("Directa", "H3", "H1", "H3-H1"), ("Inversa", "H1", "H3", "H1-H3")),
+        (
+            ("Directa", "H1", "H2", "H1-H2", _X3_IEXC, "H3, X0*"),
+            ("Inversa", "H2", "H1", "H2-H1", _X3_IEXC, "H3, X0*"),
+        ),
+        (
+            ("Directa", "H2", "H3", "H2-H3", _X3_IEXC, "H1, X0*"),
+            ("Inversa", "H3", "H2", "H3-H2", _X3_IEXC, "H1, X0*"),
+        ),
+        (
+            ("Directa", "H3", "H1", "H3-H1", _X3_IEXC, "H2, X0*"),
+            ("Inversa", "H1", "H3", "H1-H3", _X3_IEXC, "H2, X0*"),
+        ),
+    ),
+    "Delta alterno": (
+        (
+            ("Directa", "H1", "H2, H3", "(H1-H2)+(H1-H3)", _X3_IEXC, "X0*"),
+            ("Inversa", "H2, H3", "H1", "(H2-H1)+(H3-H1)", _X3_IEXC, "X0*"),
+        ),
+        (
+            ("Directa", "H2", "H3, H1", "(H2-H3)+(H2-H1)", _X3_IEXC, "X0*"),
+            ("Inversa", "H3, H1", "H2", "(H3-H2)+(H1-H2)", _X3_IEXC, "X0*"),
+        ),
+        (
+            ("Directa", "H3", "H1, H2", "(H3-H1)+(H3-H2)", _X3_IEXC, "X0*"),
+            ("Inversa", "H1, H2", "H3", "(H1-H3)+(H2-H3)", _X3_IEXC, "X0*"),
+        ),
     ),
 }
 TERMINALES_IEXC = {
     "Monofásico": ("H1", "H2"),
     "Estrella": ("H0", "H1", "H2", "H3"),
     "Delta": ("H1", "H2", "H3"),
+    "Delta alterno": ("H1", "H2", "H3"),
 }
+_SUBINDICES_IEXC = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+
+def _sub_iexc(texto):
+    """H1 -> H₁, X0* -> X₀*: subíndices como en las figuras del procedimiento."""
+    return re.sub(
+        r"([HX])(\d)", lambda m: m.group(1) + m.group(2).translate(_SUBINDICES_IEXC),
+        texto,
+    )
 RUTA_LECTURAS_IEXC = Path(__file__).with_name("lecturas_iexc.json")
 
 
@@ -18172,6 +18221,8 @@ def _armar_iexc(ventana):
         "temp_aceite": texto(),
         "temp_devanado": texto(),
         "clima": texto("Soleado"),
+        "medicion": texto("Ambas"),
+        "metodo": texto("Rutina"),
         "aceptacion": texto("Aceptado"),
         "realizo": texto(),
         "reviso": texto(),
@@ -18190,8 +18241,17 @@ def _armar_iexc(ventana):
             lecturas[llave] = texto()
         return lecturas[llave]
 
+    def clave_prueba():
+        """Qué tabla del procedimiento aplica: monofásico, estrella, delta o delta alterno."""
+        conexion = datos["conexion"].get()
+        if datos["fases"].get() == "Monofásico" or conexion == "Monofásico":
+            return "Monofásico"
+        if conexion == "Delta":
+            return "Delta alterno" if datos["metodo"].get() == "Alterno" else "Delta"
+        return "Estrella"
+
     def pares():
-        return PRUEBAS_IEXC.get(datos["conexion"].get(), PRUEBAS_IEXC["Estrella"])
+        return PRUEBAS_IEXC[clave_prueba()]
 
     def par_actual():
         return max(0, min(seleccion.get(), len(pares()) - 1))
@@ -18203,11 +18263,15 @@ def _armar_iexc(ventana):
             return 5
 
     def evaluar(par, tap):
-        return _dictamen_iexc(
-            _numero_iexc(campo_lectura(par, tap, "dir").get()),
-            _numero_iexc(campo_lectura(par, tap, "inv").get()),
-            _numero_iexc(campo_lectura(par, tap, "ps").get()),
-        )
+        directa = _numero_iexc(campo_lectura(par, tap, "dir").get())
+        inversa = _numero_iexc(campo_lectura(par, tap, "inv").get())
+        servicio = _numero_iexc(campo_lectura(par, tap, "ps").get())
+        modo = datos["medicion"].get()
+        if modo == "Directa":
+            inversa = None
+        elif modo == "Inversa":
+            directa, inversa = inversa, None
+        return _dictamen_iexc(directa, inversa, servicio)
 
     def refrescar(par, tap):
         vista = vistas.get((par, tap))
@@ -18473,50 +18537,163 @@ def _armar_iexc(ventana):
             widget.bind("<KP_Enter>", al_enter)
 
     def paso_seleccion(cuerpo):
+        """Bloque de pruebas como la tabla del procedimiento ST-CT-003 (figuras 3 a 6)."""
+        fuente = ctk.CTkFont(family="Segoe UI", size=14, weight="bold")
+        fuente_opcion = ctk.CTkFont(family="Segoe UI", size=14)
+        rojo_hover = "#B91C1C"
+        clave = clave_prueba()
+        descripcion = {
+            "Monofásico": "Monofásico",
+            "Estrella": "Trifásico en estrella",
+            "Delta": "Trifásico en delta (prueba de rutina)",
+            "Delta alterno": "Trifásico en delta (método alterno)",
+        }[clave]
         tk.Label(
-            cuerpo,
-            text=(
-                f"Conexión: {datos['conexion'].get()}. Elija la fase a medir; "
-                "cada fase tiene prueba directa e inversa."
-            ),
-            bg=IEXC_FONDO, fg=IEXC_TEXTO, font=("Segoe UI", 11),
-        ).pack(anchor="w", pady=(0, 8))
-        for indice, (directa, inversa) in enumerate(pares()):
-            tarjeta = tk.Frame(
-                cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1",
-                highlightthickness=1,
+            cuerpo, text=f"{datos['tipo_equipo'].get()}  ·  {descripcion}",
+            bg=IEXC_FONDO, fg="#334155", font=("Segoe UI", 14, "bold"),
+        ).pack(anchor="w", pady=(0, 6))
+
+        opciones = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        opciones.pack(anchor="w", fill="x")
+
+        def fila_opciones(fila, rotulo, variable, valores):
+            ctk.CTkLabel(
+                opciones, text=rotulo, font=fuente, text_color="#334155",
+                fg_color="transparent",
+            ).grid(row=fila, column=0, sticky="e", padx=(0, 20), pady=6)
+            marco_op = ctk.CTkFrame(opciones, fg_color="transparent")
+            marco_op.grid(row=fila, column=1, sticky="w", pady=6)
+            for texto_op, valor_op in valores:
+                ctk.CTkRadioButton(
+                    marco_op, text=texto_op, variable=variable, value=valor_op,
+                    font=fuente_opcion, fg_color=IEXC_AZUL, hover_color=rojo_hover,
+                    command=lambda: ventana.after(10, lambda: mostrar(2)),
+                ).pack(side="left", padx=(0, 18))
+
+        fila_opciones(
+            0, "Medición a realizar:", datos["medicion"],
+            (("Directa", "Directa"), ("Inversa", "Inversa"), ("Ambas", "Ambas")),
+        )
+        if clave in ("Delta", "Delta alterno"):
+            fila_opciones(
+                1, "Método en delta:", datos["metodo"],
+                (("Rutina (figura 5)", "Rutina"), ("Alterno (figura 6)", "Alterno")),
             )
-            tarjeta.pack(fill="x", pady=6)
-            tk.Radiobutton(
-                tarjeta, text=f"Fase {chr(65 + indice)}", variable=seleccion,
-                value=indice, bg="#FFFFFF", fg=IEXC_TEXTO,
-                activebackground="#FFFFFF", selectcolor=IEXC_AZUL_CLARO,
-                font=("Segoe UI", 11, "bold"),
-            ).pack(anchor="w", padx=12, pady=(8, 2))
+
+        medicion = datos["medicion"].get()
+        tipos = ("Directa", "Inversa") if medicion == "Ambas" else (medicion,)
+        todas = pares()
+        hay_aterrizadas = any(par_[0][5] != "—" for par_ in todas)
+        color_linea = "#8A8F98"
+        marco = tk.Frame(cuerpo, bg=color_linea)
+        marco.pack(anchor="w", pady=(14, 6))
+        encabezados = ["Fase", "Tipo de\nmedición", "Terminal a\nenergizar",
+                       "Terminal de\nmedición", "Terminales\nflotadas"]
+        if hay_aterrizadas:
+            encabezados.append("Terminales\naterrizadas")
+        encabezados.append("Corriente de\nexcitación medida\n(Ie)")
+        for col, enc in enumerate(encabezados):
             tk.Label(
-                tarjeta,
-                text=f"Directa: energizar {directa[1]} · medir {directa[2]} · {directa[3]}",
-                bg="#FFFFFF", fg=IEXC_GRIS, font=("Consolas", 10),
-            ).pack(anchor="w", padx=36)
+                marco, text=enc, bg="#CFCFCF", fg="#111111",
+                font=("Segoe UI", 10, "bold"), justify="center", padx=14, pady=8,
+            ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
+
+        celdas = {}
+
+        def resaltar(_evento=None):
+            elegido = par_actual()
+            for i, widgets in celdas.items():
+                fondo_fila = "#FEE2E2" if i == elegido else "#FFFFFF"
+                for w in widgets:
+                    w.configure(bg=fondo_fila)
+
+        def elegir(i):
+            seleccion.set(i)
+            resaltar()
+
+        fila_tabla = 1
+        for tipo in tipos:
+            inicio = fila_tabla
+            for i, par_ in enumerate(todas):
+                prueba = par_[0] if tipo == "Directa" else par_[1]
+                celda_radio = tk.Frame(marco, bg="#FFFFFF")
+                celda_radio.grid(row=fila_tabla, column=0, sticky="nsew", padx=1, pady=1)
+                ctk.CTkRadioButton(
+                    celda_radio,
+                    text=f"Fase {chr(65 + i)}" if len(todas) > 1 else "Devanado",
+                    variable=seleccion, value=i,
+                    font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+                    fg_color=IEXC_AZUL, hover_color=rojo_hover,
+                    radiobutton_width=18, radiobutton_height=18, width=104,
+                    command=resaltar,
+                ).pack(padx=8, pady=6)
+                valores = [prueba[1], prueba[2], prueba[4]]
+                if hay_aterrizadas:
+                    valores.append(prueba[5])
+                valores.append(prueba[3])
+                widgets_fila = celdas.setdefault(i, [])
+                for col, valor in enumerate(valores, start=2):
+                    celda = tk.Label(
+                        marco, text=_sub_iexc(valor), bg="#FFFFFF", fg="#111111",
+                        font=("Segoe UI", 11), padx=14, pady=8, cursor="hand2",
+                    )
+                    celda.grid(row=fila_tabla, column=col, sticky="nsew", padx=1, pady=1)
+                    celda.bind("<Button-1>", lambda _e, i=i: elegir(i))
+                    widgets_fila.append(celda)
+                fila_tabla += 1
             tk.Label(
-                tarjeta,
-                text=f"Inversa: energizar {inversa[1]} · medir {inversa[2]} · {inversa[3]}",
-                bg="#FFFFFF", fg=IEXC_GRIS, font=("Consolas", 10),
-            ).pack(anchor="w", padx=36, pady=(0, 8))
+                marco, text=tipo, bg="#FFFFFF", fg="#111111",
+                font=("Segoe UI", 11), padx=14,
+            ).grid(row=inicio, column=1, rowspan=len(todas), sticky="nsew", padx=1, pady=1)
+        resaltar()
+
+        titulos_figura = {
+            "Monofásico": ("Figura 3", "Medición de la corriente de excitación en un transformador monofásico."),
+            "Estrella": ("Figura 4", "Medición de la corriente de excitación en un transformador conectado en estrella (prueba de rutina)."),
+            "Delta": ("Figura 5", "Medición de la corriente de excitación en un transformador conectado en delta (prueba de rutina)."),
+            "Delta alterno": ("Figura 6", "Medición de la corriente de excitación en un transformador conectado en delta (método alterno)."),
+        }
+        numero_fig, texto_fig = titulos_figura[clave]
+        pie_fig = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        pie_fig.pack(anchor="w", pady=(2, 4))
         tk.Label(
-            cuerpo,
-            text=(
-                "Prueba a 10 kV, 60 Hz. Terminal HV energiza; terminal LV roja mide; "
-                "terminal LV azul aterriza. Los devanados no medidos quedan flotados."
-            ),
-            bg=IEXC_FONDO, fg=IEXC_GRIS, font=("Segoe UI", 9),
-            wraplength=760, justify="left",
-        ).pack(anchor="w", pady=(10, 0))
+            pie_fig, text=numero_fig, bg=IEXC_FONDO, fg=IEXC_TEXTO,
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left")
+        tk.Label(
+            pie_fig, text=f"  {texto_fig}", bg=IEXC_FONDO, fg=IEXC_TEXTO,
+            font=("Segoe UI", 10), wraplength=700, justify="left",
+        ).pack(side="left")
+
+        notas = []
+        if hay_aterrizadas:
+            notas.append(_sub_iexc("* Si el devanado de baja está conectado en estrella, aterrizar X0."))
+        if datos["tipo_equipo"].get() == "Autotransformador":
+            notas.append("En autotransformadores, los devanados secundarios y terciarios se deben dejar flotados.")
+        if clave == "Monofásico":
+            notas.append(_sub_iexc(
+                "En transformadores monofásicos, los devanados secundarios y terciarios se "
+                "deben dejar flotados. Si el secundario está aterrizado, dejar aterrizado X0."
+            ))
+        notas.append(
+            "Prueba a 10 kV, 60 Hz (si no se alcanza, usar 2.5, 5.0 ó 7.5 kV: la mayor posible). "
+            "Terminal HV energiza; terminal LV roja mide; terminal LV azul aterriza. "
+            "Cada devanado se mide en forma directa e inversa en todas las posiciones del cambiador."
+        )
+        notas.append(
+            "La fase marcada se usa en el diagrama de conexión (03) y en la captura de lecturas (04)."
+        )
+        for nota in notas:
+            tk.Label(
+                cuerpo, text=nota, bg=IEXC_FONDO, fg=IEXC_GRIS,
+                font=("Segoe UI", 9), wraplength=860, justify="left",
+            ).pack(anchor="w", pady=(2, 0))
 
     def paso_diagrama(cuerpo):
         indice = par_actual()
         directa, inversa = pares()[indice]
-        conexion = datos["conexion"].get()
+        conexion = clave_prueba()
+        medicion = datos["medicion"].get()
         lienzo = tk.Canvas(
             cuerpo, width=760, height=360, bg="#FFFFFF",
             highlightthickness=1, highlightbackground="#CBD5E1",
@@ -18528,29 +18705,40 @@ def _armar_iexc(ventana):
             fill=IEXC_TEXTO, font=("Segoe UI", 12, "bold"), justify="center",
         )
         terminales = TERMINALES_IEXC.get(conexion, TERMINALES_IEXC["Estrella"])
-        energiza, mide = directa[1], directa[2]
+        activa = inversa if medicion == "Inversa" else directa
+        energiza, mide = activa[1], activa[2]
+        energizan = [t.strip() for t in energiza.split(",")]
+        miden = [t.strip() for t in mide.split(",")]
+        aterrizados = [t.strip(" *") for t in activa[5].replace(",", " ").split()]
         for i, terminal in enumerate(terminales):
             x = 760 * (i + 1) / (len(terminales) + 1)
-            if terminal == energiza:
+            if terminal in energizan:
                 color, rotulo = IEXC_AZUL, "ENERGIZAR 10 kV"
-            elif terminal == mide:
-                color, rotulo = "#DC2626", "MEDIR Ie (LV roja)"
+            elif terminal in miden:
+                color, rotulo = "#0F172A", "MEDIR Ie (LV roja)"
+            elif terminal in aterrizados:
+                color, rotulo = "#64748B", "ATERRIZADO (LV azul)"
             else:
                 color, rotulo = "#CBD5E1", "FLOTADO"
             lienzo.create_line(x, 82, x, 150, fill="#64748B", width=3)
             lienzo.create_oval(x - 22, 38, x + 22, 82, fill=color, outline=IEXC_AZUL_OSCURO, width=2)
             lienzo.create_text(x, 60, text=terminal, fill="#FFFFFF" if color != "#CBD5E1" else IEXC_TEXTO, font=("Consolas", 11, "bold"))
             lienzo.create_text(x, 22, text=rotulo, fill=IEXC_GRIS, font=("Segoe UI", 8, "bold"))
-        lienzo.create_text(
-            380, 300,
-            text=f"Prueba directa: energizar {energiza} · medir {mide}   ({directa[3]})",
-            fill=IEXC_TEXTO, font=("Consolas", 11, "bold"),
-        )
-        lienzo.create_text(
-            380, 325,
-            text=f"Prueba inversa: energizar {inversa[1]} · medir {inversa[2]}   ({inversa[3]})",
-            fill=IEXC_GRIS, font=("Consolas", 10),
-        )
+        lineas_prueba = []
+        if medicion in ("Directa", "Ambas"):
+            lineas_prueba.append(("directa", directa))
+        if medicion in ("Inversa", "Ambas"):
+            lineas_prueba.append(("inversa", inversa))
+        for k, (nombre_p, prueba_p) in enumerate(lineas_prueba):
+            lienzo.create_text(
+                380, 300 + 25 * k,
+                text=(
+                    f"Prueba {nombre_p}: energizar {prueba_p[1]} · medir {prueba_p[2]}"
+                    f"   Ie: {prueba_p[3]}"
+                ),
+                fill=IEXC_TEXTO if k == 0 else IEXC_GRIS,
+                font=("Consolas", 11, "bold") if k == 0 else ("Consolas", 10),
+            )
         lienzo.create_text(
             380, 348,
             text="Terminal LV azul: aterrizar. Terminal LV roja: medición.",
@@ -18563,8 +18751,10 @@ def _armar_iexc(ventana):
         tk.Label(
             cuerpo,
             text=(
-                f"Fase {chr(65 + indice)} · directa {directa[3]} · inversa {inversa[3]} · "
-                f"{datos['kv_prueba'].get() or '10'} kV"
+                (f"Fase {chr(65 + indice)} · " if len(pares()) > 1 else "")
+                + (f"directa {directa[3]} · " if datos["medicion"].get() in ("Directa", "Ambas") else "")
+                + (f"inversa {inversa[3]} · " if datos["medicion"].get() in ("Inversa", "Ambas") else "")
+                + f"{datos['kv_prueba'].get() or '10'} kV"
             ),
             bg=IEXC_FONDO, fg=IEXC_AZUL, font=("Segoe UI", 11, "bold"),
         ).pack(anchor="w", pady=(0, 4))
@@ -18579,10 +18769,18 @@ def _armar_iexc(ventana):
         ).pack(anchor="w", pady=(0, 10))
         tabla = tk.Frame(cuerpo, bg=IEXC_FONDO)
         tabla.pack(anchor="w")
-        cabeceras = (
-            ("TAP", 8), ("Ie DIRECTA (mA)", 18), ("Ie INVERSA (mA)", 18),
-            ("Ie PUESTA EN SERVICIO (mA)", 26), ("DIF %", 14), ("DICTAMEN", 14),
-        )
+        modo_medicion = datos["medicion"].get()
+        claves_lectura = []
+        cabeceras = [("TAP", 8)]
+        if modo_medicion in ("Directa", "Ambas"):
+            claves_lectura.append("dir")
+            cabeceras.append(("Ie DIRECTA (mA)", 18))
+        if modo_medicion in ("Inversa", "Ambas"):
+            claves_lectura.append("inv")
+            cabeceras.append(("Ie INVERSA (mA)", 18))
+        claves_lectura.append("ps")
+        cabeceras.extend([("Ie PUESTA EN SERVICIO (mA)", 26), ("DIF %", 14), ("DICTAMEN", 14)])
+        col_dif = len(claves_lectura) + 1
         for col, (titulo_col, ancho_col) in enumerate(cabeceras):
             tk.Label(
                 tabla, text=titulo_col, bg=IEXC_AZUL_OSCURO, fg="#FFFFFF",
@@ -18594,10 +18792,10 @@ def _armar_iexc(ventana):
                 tabla, text=str(tap), bg="#FEF2F2", fg=IEXC_TEXTO,
                 font=("Consolas", 11, "bold"), width=8,
             ).grid(row=tap, column=0, padx=1, pady=1, sticky="nsew")
-            for col, clave in enumerate(("dir", "inv", "ps"), start=1):
+            for col, clave in enumerate(claves_lectura, start=1):
                 entrada = tk.Entry(
                     tabla, textvariable=campo_lectura(indice, tap, clave),
-                    width=18 if col < 3 else 22, justify="center",
+                    width=22 if clave == "ps" else 18, justify="center",
                     bg="#FFFFFF", fg=IEXC_TEXTO, insertbackground=IEXC_TEXTO,
                     relief="solid", bd=1, font=("Consolas", 11),
                 )
@@ -18608,12 +18806,12 @@ def _armar_iexc(ventana):
             tk.Label(
                 tabla, textvariable=var_dif, bg="#FFFFFF", fg=IEXC_TEXTO,
                 font=("Consolas", 10), width=14,
-            ).grid(row=tap, column=4, padx=1, pady=1, sticky="nsew")
+            ).grid(row=tap, column=col_dif, padx=1, pady=1, sticky="nsew")
             etiqueta = tk.Label(
                 tabla, textvariable=var_dic, bg="#FFFFFF", fg=IEXC_GRIS,
                 font=("Segoe UI", 10, "bold"), width=14,
             )
-            etiqueta.grid(row=tap, column=5, padx=1, pady=1, sticky="nsew")
+            etiqueta.grid(row=tap, column=col_dif + 1, padx=1, pady=1, sticky="nsew")
             vistas[(indice, tap)] = (var_dif, var_dic, etiqueta)
             vigilar(indice, tap)
             refrescar(indice, tap)
