@@ -6246,9 +6246,9 @@ def _boton_menu_ra(
 
     # Las teclas con letra (A, B, C) son el doble de grandes.
     alto_tecla = (92 if str(marca).isdigit() else 78) if marca else 58
-    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 140, 0)))
+    cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else (255, 115, 0)))
     cor_neon, cor_nucleo, cor_texto = (
-        ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
+        ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 106, 0), (255, 170, 60), (255, 170, 60)) if (tema == "naranja" and str(marca).isdigit())
         else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
     )
     if marca:
@@ -6626,7 +6626,7 @@ def _boton_menu_ra(
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
                 marco_int = _cortado(6, 6, lw - 7, lh - 7, 0)
                 ImageDraw.Draw(interior).line(marco_int + [marco_int[0]], fill=(0, 229, 255, 150), width=1)
-                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else (255, 140, 0, 220)))
+                color_linea_tecla = (52, 211, 153, 220) if tema == "verde" else ((168, 85, 247, 220) if tema in ("morado", "neon_morado") else ((96, 165, 250, 220) if tema == "azul" else (255, 110, 0, 220)))
                 ImageDraw.Draw(interior).line([(lw * 0.1, 3), (lw * 0.9, 3)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).line([(lw * 0.1, lh - 4), (lw * 0.9, lh - 4)], fill=color_linea_tecla, width=2)
                 ImageDraw.Draw(interior).polygon([(lw - 56, 0), (lw, 0), (lw, 56)], fill=(0, 229, 255, 40))
@@ -6701,7 +6701,7 @@ def _boton_menu_ra(
             ImageDraw.Draw(mascara_glifo).text((x_marca, y_marca), marca, font=fuente_brillo_letra, fill=255, anchor="mm")
             nucleo_glifo = mascara_glifo.filter(ImageFilter.MinFilter(3))
             base_glifo = color_activo if activa_paso else (cor_numero if es_paso else cor_nucleo)
-            tinta_glifo = tuple(int(c + (255 - c) * 0.8) for c in base_glifo)
+            tinta_glifo = tuple(int(c + (255 - c) * 0.28) for c in base_glifo)
             capa_texto.paste(Image.new("RGBA", placa.size, tinta_glifo + (255,)), (0, 0), nucleo_glifo)
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             if es_paso:
@@ -6749,7 +6749,7 @@ def _boton_menu_ra(
             for ch, x_nombre, y_linea in caracteres_nombre:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_linea), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else (255, 218, 168, 255))))) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else (255, 168, 40, 255))))) if es_paso else cor_texto + (255,), anchor="lm",
                 )
             placa = Image.alpha_composite(placa, capa_texto)
             # Inclinación 3D que sigue al mouse (solo en los pasos 01 a 04).
@@ -6799,7 +6799,7 @@ def _boton_menu_ra(
                 ImageDraw.Draw(tubo).line(cerrado_aura, fill=color_aura + (255,), width=5)
                 tubo = tubo.filter(ImageFilter.GaussianBlur(0.9))
                 nucleo = Image.new("RGBA", aura.size, (0, 0, 0, 0))
-                claro = tuple(int(c + (255 - c) * 0.88) for c in color_aura)
+                claro = tuple(int(c + (255 - c) * 0.4) for c in color_aura)
                 ImageDraw.Draw(nucleo).line(cerrado_aura, fill=claro + (255,), width=2)
                 aura = Image.alpha_composite(halo, tubo)
                 aura = Image.alpha_composite(aura, nucleo)
