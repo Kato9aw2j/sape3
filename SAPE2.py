@@ -6633,10 +6633,20 @@ def _boton_menu_ra(
                 fill=(255, 255, 255, 255) if False else ((color_activo + (255,)) if activa_paso else (cor_numero + (255,) if es_paso else cor_nucleo + (255,))), anchor="mm",
             )
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
-            fuente_nombre_tecla = (
-                _orbitron(9, "Bold")
-                if es_paso else ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
-            )
+            if es_paso:
+                # Mismo tamaño en todos los pasos: el mayor que cabe en el nombre más largo.
+                texto_ref = "DIAGRAMAS DE BLOQUES"
+                disponible_nombre = lw - x_nombre_ini - 16
+                tam_nombre = 14
+                while tam_nombre > 8:
+                    fuente_prueba = _orbitron(tam_nombre, "Bold")
+                    ancho_prueba = sum(fuente_prueba.getlength(ch) for ch in texto_ref) + (len(texto_ref) - 1)
+                    if ancho_prueba <= disponible_nombre:
+                        break
+                    tam_nombre -= 1
+                fuente_nombre_tecla = _orbitron(tam_nombre, "Bold")
+            else:
+                fuente_nombre_tecla = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 10)
             texto_tecla = texto.upper()
             separacion = 1 if es_paso else 2
             ancho_nombre = sum(fuente_nombre_tecla.getlength(ch) for ch in texto_tecla) + separacion * (len(texto_tecla) - 1)
