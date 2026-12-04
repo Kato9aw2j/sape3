@@ -18330,7 +18330,7 @@ def _armar_iexc(ventana):
     tk.Label(caja_logo, image=foto_sape_lateral, bg="#000000", bd=0).pack(pady=8)
     tk.Label(
         panel, text="CORRIENTE DE EXCITACIÓN", bg="#000000", fg="#EF4444",
-        font=("Segoe UI", 8, "bold"),
+        font=("Consolas", 11, "bold"),
     ).pack(pady=(6, 8))
     pie_lateral = tk.Frame(
         panel, bg="#000000", highlightbackground="#1F2937", highlightthickness=1,
@@ -18381,7 +18381,7 @@ def _armar_iexc(ventana):
         fila.pack(fill="x", padx=16, pady=(8, 4))
         tk.Label(
             fila, text=texto_titulo, bg="#000000", fg="#00FFFF",
-            font=("Consolas", 9, "bold"),
+            font=("Consolas", 11, "bold"),
         ).pack(side="left")
 
     titulo_lateral("PROCESO DE PRUEBA")
