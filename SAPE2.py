@@ -18448,10 +18448,8 @@ def _armar_iexc(ventana):
                 ("Conexión", "conexion", CONEXIONES_IEXC),
             )),
             ("DATOS TÉCNICOS", (
-                ("MVA", "mva", None),
                 ("kV nominal A.T.", "kv_at", None),
                 ("kV nominal B.T.", "kv_bt", None),
-                ("%Z", "pz", None),
                 ("No. de taps", "taps", None),
                 ("kV de prueba", "kv_prueba", None),
             )),
