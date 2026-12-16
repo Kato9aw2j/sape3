@@ -13767,7 +13767,7 @@ class AppSAPE(tk.Tk):
             frame, bg="#FFFFFF",
             highlightbackground="#E2E8F0", highlightthickness=1,
         )
-        tabla.pack(fill="x")
+        # tabla.pack(fill="x")  # Tabla de pruebas eliminada
         negro = "#111111"
         carmesi = "#DC143C"
         columnas = (
