@@ -13439,12 +13439,8 @@ class AppSAPE(tk.Tk):
 
     def _formulario_ttr(self, frame, cargar_paso):
         datos = self.datos_ttr
-        # Fila: formulario a la izquierda y la animación TTR.gif a la derecha.
-        fila_datos = tk.Frame(frame, bg=RA_VISTA_FONDO)
-        fila_datos.pack(fill="both", expand=True)
-        formulario = tk.Frame(fila_datos, bg=RA_VISTA_FONDO)
+        formulario = tk.Frame(frame, bg=RA_VISTA_FONDO)
         formulario.pack(side="left", anchor="nw")
-        self._animacion_lateral(fila_datos, formulario, "TTR.gif", RA_VISTA_FONDO)
         fuente = ctk.CTkFont(family="Segoe UI", size=14, weight="bold")
         fuente_opcion = ctk.CTkFont(family="Segoe UI", size=14)
 
