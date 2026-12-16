@@ -13724,6 +13724,45 @@ class AppSAPE(tk.Tk):
                 justify="left",
             ).pack(anchor="w", pady=(0, 14))
             return
+
+        # Tabla de 5 taps
+        bloque_taps = tk.Frame(frame, bg=RA_VISTA_FONDO)
+        bloque_taps.pack(fill="x", pady=(0, 16))
+        tk.Label(
+            bloque_taps, text="Relación Teórica por Posición de Tap",
+            bg=RA_VISTA_FONDO, fg="#596573", font=("Segoe UI", 11, "bold"),
+        ).pack(anchor="w", pady=(0, 10))
+
+        tabla_taps = tk.Frame(bloque_taps, bg="#FFFFFF", highlightbackground="#E2E8F0", highlightthickness=1)
+        tabla_taps.pack(fill="x")
+
+        # Encabezados tabla taps
+        for c, (titulo, peso) in enumerate([("TAP", 2), ("Posición", 3), ("Relación", 3), ("Voltaje", 3)]):
+            tabla_taps.grid_columnconfigure(c, weight=peso)
+            tk.Label(
+                tabla_taps, text=titulo, bg="#F5F3FF", fg=TTR_MORADO_OSCURO,
+                font=("Segoe UI", 9, "bold"), anchor="center", padx=8, pady=10,
+            ).grid(row=0, column=c, sticky="ew", padx=(0, 1))
+
+        # Datos de los 5 taps
+        datos_taps = [
+            ("1", "-10%", "0.909", "200V"),
+            ("2", "-5%", "0.952", "210V"),
+            ("3", "0%", "1.000", "220V"),
+            ("4", "+5%", "1.053", "232V"),
+            ("5", "+10%", "1.111", "244V"),
+        ]
+
+        for fila_idx, (tap, pos, rel, volt) in enumerate(datos_taps, start=1):
+            fondo = "#FAF5FF" if fila_idx % 2 else "#FFFFFF"
+            for col_idx, valor in enumerate([tap, pos, rel, volt]):
+                celda = tk.Label(
+                    tabla_taps, text=valor, bg=fondo, fg="#1E293B",
+                    font=("Segoe UI", 10, "bold" if col_idx == 0 else "normal"),
+                    anchor="center", padx=8, pady=8,
+                )
+                celda.grid(row=fila_idx, column=col_idx, sticky="ew", padx=(0, 1))
+
         tabla = tk.Frame(
             frame, bg="#FFFFFF",
             highlightbackground="#E2E8F0", highlightthickness=1,
