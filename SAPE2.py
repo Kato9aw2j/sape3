@@ -80,7 +80,7 @@ TTR_MORADO_TEXTO = "#F5F3FF"
 TTR_ROSA = "#FF69B4"
 TTR_PLATA = "#C0C0C0"
 TTR_NUMERO = TTR_ROSA
-TTR_ROSA_MEDICION = "#FF0077"  # bornes/bolitas/línea que se están midiendo.
+TTR_ROSA_MEDICION = "#00F0FF"  # bornes/bolitas/línea que se están midiendo (cian neón).
 TTR_ROSA_PASTEL = "#F5A3D0"
 TTR_MORADO_PASTEL = "#C4B5FD"
 TTR_MORADO_TRAS = "#D8C4FB"
@@ -2001,14 +2001,73 @@ def _puntos_ttr(lienzo, nodos):
 
 def _pie_grupo_ttr(lienzo, cx, texto):
     lienzo.create_text(
-        cx, 262, text=texto, fill=_TTR_ROSA_PIE,
-        font=("Segoe UI", 9, "bold"),
+        cx, 262, text=texto, fill=NEON,
+        font=("Segoe UI", 9, "bold"), tags=("pie",),
     )
+
+
+# Diagrama fasorial en tarjetas negras: medido en amarillo neón, libre en morado neón.
+TTR_FASOR_FONDO = "#000000"
+TTR_FASOR_BORDE = "#27272A"
+TTR_FASOR_AMARILLO = "#FFFF00"
+TTR_FASOR_MORADO = "#BC13FE"
+TTR_FASOR_LILA = "#C77DFF"
+
+
+def _rect_redondo_ttr(lienzo, x1, y1, x2, y2, r, **opciones):
+    puntos = (
+        x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
+        x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1,
+    )
+    return lienzo.create_polygon(puntos, smooth=True, **opciones)
+
+
+def _oscurecer_fasorial_ttr(lienzo, n):
+    """Pasa el diagrama fasorial ya dibujado a tarjetas negras (una por devanado)."""
+    mapa = {
+        TTR_ROSA_MEDICION.lower(): TTR_FASOR_AMARILLO,
+        _COLOR_LINEA_TTR.lower(): TTR_FASOR_MORADO,
+        TTR_MORADO_NEON.lower(): TTR_FASOR_MORADO,
+        TTR_LILA_FASE.lower(): TTR_FASOR_LILA,
+    }
+    for item in lienzo.find_all():
+        tipo = lienzo.type(item)
+        if tipo == "rectangle":
+            lienzo.itemconfigure(item, fill=TTR_FASOR_FONDO)
+            continue
+        relleno = str(lienzo.itemcget(item, "fill")).lower()
+        if relleno in mapa:
+            lienzo.itemconfigure(item, fill=mapa[relleno])
+            if tipo == "oval":
+                lienzo.itemconfigure(item, outline=mapa[relleno])
+    margen, paso, _ancho = _medida_vector_ttr(n)
+    medio = 150 if n == 1 else min(paso / 2 - 6, 112)
+    for i in range(n):
+        cx = margen + i * paso
+        caja = _rect_redondo_ttr(
+            lienzo, cx - medio, 8, cx + medio, 274, 18,
+            fill=TTR_FASOR_FONDO, outline=TTR_FASOR_BORDE, width=1,
+        )
+        lienzo.tag_lower(caja)
+    for item in lienzo.find_withtag("pie"):
+        x, _y = lienzo.coords(item)
+        texto = lienzo.itemcget(item, "text")
+        lienzo.delete(item)
+        etiqueta = lienzo.create_text(
+            x, 248, text=texto, fill=TTR_FASOR_AMARILLO,
+            font=("Segoe UI", 9, "bold"),
+        )
+        bx1, by1, bx2, by2 = lienzo.bbox(etiqueta)
+        pildora = _rect_redondo_ttr(
+            lienzo, bx1 - 14, by1 - 6, bx2 + 14, by2 + 6, 12,
+            fill="#18181B", outline="#3F3F46", width=1,
+        )
+        lienzo.tag_raise(etiqueta, pildora)
 
 
 def _medida_vector_ttr(n):
     """Centros juntos y a la izquierda, para dejar la lista a la derecha."""
-    paso = 200 if n >= 3 else 230
+    paso = 236 if n >= 3 else 230
     margen = 190 if n == 1 else 140
     ancho = margen + max(0, n - 1) * paso + 165
     return margen, paso, ancho
@@ -2205,7 +2264,7 @@ def _pintar_guia_fasorial_ttr(marco, prueba, medicion, polaridad):
         "Inversa": "MEDICIÓN INVERSA",
         "Ambas": "MEDICIÓN DIRECTA E INVERSA",
     }.get(medicion, "MEDICIÓN DIRECTA")
-    _texto_guia(marco, titulo, TTR_ROSA_MEDICION, True)
+    _texto_guia(marco, titulo, "#0891B2", True)
     if prueba:
         pares = []
         if medicion != "Inversa":
@@ -2220,13 +2279,13 @@ def _pintar_guia_fasorial_ttr(marco, prueba, medicion, polaridad):
             if letra_exc and letra_lec:
                 _texto_guia(
                     marco, f"Excita {letra_exc}  →  lee {letra_lec}",
-                    _AZUL_GUIA_TTR,
+                    "#334155",
                 )
     if polaridad == "Aditiva":
         pol = "Polaridad aditiva (H1–X2)"
     else:
         pol = "Polaridad sustractiva (H1–X1)"
-    _texto_guia(marco, pol, _AZUL_GUIA_TTR, True, 8)
+    _texto_guia(marco, pol, "#0F172A", True, 8)
 
 
 def _pintar_guia_conexiones_ttr(marco, prueba, clave, medicion):
@@ -3757,10 +3816,12 @@ def _leyenda_conexiones_ra(texto, prueba):
         filas.append((
             "TIERRA", f"Conexión de tierra (-): {tierra}", "#111111",
         ))
-    if guarda not in _CONEXION_VACIA:
-        filas.append((
-            "GUARDA", f"Conexión de guarda: {guarda}", "#2563EB",
-        ))
+    # GUARDA siempre aparece; si la prueba no la usa, va con "—".
+    filas.append((
+        "GUARDA",
+        f"Conexión de guarda: {guarda if guarda not in _CONEXION_VACIA else '—'}",
+        "#2563EB",
+    ))
     return filas
 
 
@@ -4701,11 +4762,12 @@ class _LienzoBloquesNeon(tk.Frame):
             puntos += self._arco_caja(x0 + curva, y0 + curva, curva, math.pi, math.pi / 2)
             xs = [px for px, _py in puntos]
             ys = [py for _px, py in puntos]
-            linea, = self.ax.plot(
+            # El rectángulo queda fijo: no se anota como turno de parpadeo;
+            # solo parpadea el texto del rótulo.
+            self.ax.plot(
                 xs + [xs[0]], ys + [ys[0]], color=borde, linewidth=grosor,
                 solid_capstyle="round", solid_joinstyle="round",
             )
-            self._anotar_conexion(linea, borde)
 
     def _trazo_en(self, filas, r, c):
         if r < 0 or c < 0 or r >= len(filas) or c >= len(filas[r]):
@@ -5361,9 +5423,7 @@ class _LienzoBloquesNeon(tk.Frame):
 
 _TEXTO = "#E2E8F0"
 _SAPE1_MOD = None
-_SAPE1_RUTA = Path(
-    r"c:\Users\LapOne MX\Documents\Programacion Modo JEDI\S. A. P. E\SAPE_1.py"
-)
+_SAPE1_RUTA = Path(__file__).resolve().parent / "SAPE_1.py"
 
 
 def _sape1():
@@ -5576,47 +5636,33 @@ def _lineas_generador_ra(prueba, modo):
 
 
 def _lineas_tc_ra(prueba, modo):
-    """TC hermético, ST-CT-001 Fig. 15.
+    """TC hermético en bloques, mismo estilo que los transformadores.
 
-    La pantalla aterrizada separa los devanados: RP y RPC van del primario a
-    tierra y RSC del secundario a tierra. No hay resistencia entre devanados.
+    PRIMARIO con RP al tanque, RPC entre PRIMARIO y SECUNDARIO y SECUNDARIO
+    con RSC al tanque (ST-CT-001 Fig. 15). Se arma con el generador de
+    devanados apilados de SAPE_1, igual que el resto de los diagramas en bloques.
     """
+    sape = _sape1()
     activas = _activas_diagrama_ra(prueba, modo)
-
-    def e(codigo):
-        return _etiqueta_diagrama_ra(codigo, activas)
-
     conexiones = modo == "conexiones"
-    interior = 8 if conexiones else 12
     primario, secundario = ("P", "S") if conexiones else ("PRIMARIO", "SECUNDARIO")
-    bus, caja = 12, 24
-    centro = caja + (interior + 2) // 2
-    tapa = "┌" + "─" * interior + "┐"
-    base = "└" + "─" * interior + "┘"
-    tronco = (bus, "│")
-    fila_rpc = [tronco, (centro - 1, "╱╲╱ " + e("RPC"))]
-    if conexiones and "PORCEL" in str(prueba.get("guarda", "")).upper():
-        fila_rpc.append((centro - 8, "GUARDA"))
-    f = _fila_diagrama_ra
-    return [
-        f((9, "TANQUE")),
-        f(tronco, (caja, tapa)),
-        f((bus, "│───╱╲╱╲╱───"), (caja, "│" + primario.center(interior) + "│")),
-        f(tronco, (bus + 5, e("RP")), (caja, base)),
-        f(tronco, (centro, "│")),
-        f(*fila_rpc),
-        f(tronco, (centro, "│")),
-        f((bus, "│" + "─" * (centro - bus - 1) + "┤")),
-        f(tronco, (centro, "│")),
-        f(tronco, (centro - 1, "╱╲╱ " + e("RSC"))),
-        f(tronco, (centro, "│")),
-        f(tronco, (caja, tapa)),
-        f(tronco, (caja, "│" + secundario.center(interior) + "│")),
-        f(tronco, (caja, base)),
-        f(tronco),
-        f((bus - 1, "═╧═")),
-        f((9, "TIERRA")),
-    ]
+    lineas = sape._fp_stack_diagrama(
+        [(primario, "RP", "RPC"), (secundario, "RSC", None)], activas,
+    )
+    lineas = sape._ra_aplicar_simbolo_resistencia(lineas, activas)
+    pintadas = []
+    for linea in lineas:
+        for codigo in ("RP", "RPC", "RSC"):
+            tinta = sape._AMARILLO_MEDICION if codigo in activas else sape.GRIS
+            linea = re.sub(
+                rf"(?<![A-Z0-9])({re.escape(codigo)})(?![A-Z0-9])",
+                lambda coincidencia, color=tinta: (
+                    f"{color}{coincidencia.group(1)}{sape.RESET}"
+                ),
+                linea,
+            )
+        pintadas.append(linea)
+    return pintadas + ["         TIERRA"]
 
 
 def _quitar_terciario_ra(lineas):
@@ -6235,7 +6281,7 @@ def _boton_paso_3d(
 
 def _boton_menu_ra(
     panel, texto, comando, marca="", texto_naranja=False, tema="naranja",
-    fondo="#1C2128", ancho=None, estilo_paso=False,
+    fondo="#1C2128", ancho=None, estilo_paso=False, tema_reposo="naranja",
 ):
     """Tecla en relieve: naranja en RA, verde en FP y neón en TTR."""
     from PIL import Image, ImageDraw, ImageTk
@@ -6249,7 +6295,7 @@ def _boton_menu_ra(
     cor_numero = (52, 211, 153) if (tema == "verde" and str(marca).isdigit()) else ((168, 85, 247) if (tema in ("morado", "neon_morado") and str(marca).isdigit()) else ((96, 165, 250) if (tema == "azul" and str(marca).isdigit()) else ((248, 70, 70) if (tema == "rojo" and str(marca).isdigit()) else (255, 140, 0))))
     cor_neon, cor_nucleo, cor_texto = (
         ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde" and str(marca).isdigit()) else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "naranja" and str(marca).isdigit())
-        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((239, 68, 68), (252, 165, 165), (254, 202, 202)) if (tema == "rojo") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
+        else ((255, 100, 0), (255, 150, 20), (255, 160, 50)) if (tema == "naranja") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "verde") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema in ("morado", "neon_morado")) else ((59, 130, 246), (147, 197, 253), (191, 219, 254)) if (tema == "azul") else ((239, 68, 68), (252, 165, 165), (254, 202, 202)) if (tema == "rojo") else ((168, 85, 247), (200, 150, 255), (220, 190, 255)) if (tema == "cyan" and tema_reposo == "morado") else ((52, 211, 153), (110, 231, 183), (200, 250, 225)) if (tema == "cyan" and tema_reposo == "verde") else ((239, 68, 68), (252, 165, 165), (254, 202, 202)) if (tema == "cyan" and tema_reposo == "rojo") else ((255, 122, 26), (255, 200, 120), (255, 190, 120)) if (tema == "cyan") else ((0, 255, 255), (90, 245, 255), (160, 255, 255))
     )
     if marca:
         fondo = "#000000"  # Fondo negro detrás de las teclas A, B y C.
@@ -6339,6 +6385,17 @@ def _boton_menu_ra(
         color_resaltado = TTR_MORADO_CLARO
     elif tema == "neon_morado":
         color_resaltado = TTR_MORADO_CLARO
+    elif tema == "cyan":
+        # Recursos (modos, anexos A, B y C): al seleccionarse, neón cian.
+        caras["activo"].update(
+            paradas=((0.0, "#67E8F9"), (0.35, "#22D3EE"), (1.0, "#06B6D4")),
+            labio="#155E75", filo="#CFFAFE",
+        )
+        caras["activo_hundido"].update(
+            paradas=((0.0, "#06B6D4"), (1.0, "#0891B2")),
+            labio="#155E75", filo="#67E8F9",
+        )
+        color_resaltado = "#22D3EE"
 
     def cara_actual():
         if estado["presionado"] and estado["activo"]:
@@ -6416,6 +6473,8 @@ def _boton_menu_ra(
         color_num = estilo["numero"]
         if texto_naranja and not estado["activo"]:
             color_txt = color_resaltado
+        if tema == "cyan" and estado["activo"]:
+            color_txt = "#00E5FF"  # Recurso seleccionado: texto cian neón.
         x_texto = 22
         if False:  # Los números usan ahora el mismo estilo que A, B y C.
             margen_x, margen_y = 6, 5
@@ -6490,6 +6549,10 @@ def _boton_menu_ra(
             x_nombre_ini = (None if sin_numero else 92) if es_paso else None
             y_nombre = lh / 2 if es_paso else lh / 2 + 17
             color_letra = ("#34D399" if tema == "verde" else "#FF8C00") if str(marca).isdigit() else ("#A855F7" if tema in ("morado", "neon_morado") else ("#00E5FF" if tema == "neon" else ("#FF8C00" if tema == "naranja" else ("#34D399" if tema == "verde" else ("#60A5FA" if tema == "azul" else ("#F87171" if tema == "rojo" else "#00FFFF"))))))
+            # Recursos cian en reposo: la letra y el nombre toman el color del módulo (naranja, verde o morado).
+            tema_nombre = tema_reposo if tema == "cyan" else tema
+            if tema == "cyan" and not str(marca).isdigit():
+                color_letra = {"morado": "#A855F7", "verde": "#34D399", "rojo": "#F87171"}.get(tema_reposo, "#FF8C00")
             # Fuente Orbitron (la de la referencia), incluida en la carpeta fonts.
             def _orbitron(tam, estilo):
                 ruta = Path(__file__).with_name("fonts") / "Orbitron.ttf"
@@ -6506,9 +6569,14 @@ def _boton_menu_ra(
                 color_letra = "#FFFFFF"
             # Tecla 3D neón: esquinas cortadas, borde cian con resplandor y base de profundidad.
             pres_paso = es_paso and cara in ("hundido", "activo_hundido")
-            activa_paso = es_paso and cara in ("activo", "activo_hundido")
+            # Recursos cian (MODOS, A, B, C): seleccionado, la letra y el borde también pasan a cian.
+            activa_paso = cara in ("activo", "activo_hundido") and (es_paso or tema == "cyan")
             # Color del paso activo: cian en RA y FP, morado en TTR.
             color_activo = (0, 229, 255)
+            # Recursos (tema cian): en reposo el borde es naranja; seleccionados, cian.
+            recurso_activo = tema == "cyan" and cara in ("activo", "activo_hundido")
+            # Con el recurso seleccionado, toda la luz de la tecla pasa a cian.
+            cor_neon_v = (0, 229, 255) if recurso_activo else cor_neon
             if activa_paso:
                 cor_borde_tecla, cor_resplandor_tecla = color_activo, color_activo
                 color_letra = "#00E5FF"
@@ -6532,7 +6600,7 @@ def _boton_menu_ra(
             placa = Image.new("RGBA", (ancho_img, alto_img), (0, 0, 0, 0))
             # Base de profundidad, cuerpo oscuro con degradado y líneas de escaneo.
             off_pared = 14 if es_paso else 8
-            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema == "azul" else ((90, 14, 14, 255) if tema == "rojo" else (110, 48, 8, 255)))))) if es_paso else ((70, 32, 0, 255) if tema == "naranja" else ((6, 78, 59, 255) if tema == "verde" else ((60, 20, 100, 255) if tema in ("morado", "neon_morado") else ((90, 14, 14, 255) if tema == "rojo" else (0, 52, 58, 255))))))
+            ImageDraw.Draw(placa).polygon(_cortado(0, off_pared, lw - 1, lh - 1 + off_pared), fill=((0, 77, 85, 255) if activa_paso else ((6, 78, 59, 255) if tema_nombre == "verde" else ((60, 20, 100, 255) if tema_nombre in ("morado", "neon_morado") else ((23, 37, 84, 255) if tema_nombre == "azul" else ((90, 14, 14, 255) if tema_nombre == "rojo" else (110, 48, 8, 255)))))) if es_paso else ((0, 77, 85, 255) if recurso_activo else ((70, 32, 0, 255) if tema_nombre == "naranja" else ((6, 78, 59, 255) if tema_nombre == "verde" else ((60, 20, 100, 255) if tema_nombre in ("morado", "neon_morado") else ((90, 14, 14, 255) if tema_nombre == "rojo" else (0, 52, 58, 255)))))))
             # Pared lateral con volumen: se oscurece hacia abajo y un filo del color del neón en el borde inferior.
             pared = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             pd_pared = ImageDraw.Draw(pared)
@@ -6604,23 +6672,29 @@ def _boton_menu_ra(
                 placa = Image.alpha_composite(placa, Image.composite(reflejo, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             if cara == "activo":
                 iluminada = Image.new("RGBA", placa.size, (0, 0, 0, 0))
-                ImageDraw.Draw(iluminada).polygon(_cortado(0, 0, lw - 1, lh - 1), fill=((0, 229, 255, 60) if es_paso else (255, 200, 120, 170)))
+                if es_paso:
+                    color_iluminada = (0, 229, 255, 60)
+                elif recurso_activo:
+                    color_iluminada = (0, 229, 255, 110)
+                else:
+                    color_iluminada = (255, 200, 120, 170)
+                ImageDraw.Draw(iluminada).polygon(_cortado(0, 0, lw - 1, lh - 1), fill=color_iluminada)
                 placa = Image.alpha_composite(placa, iluminada)
             lineas = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             ld = ImageDraw.Draw(lineas)
             for yy in range(0, placa.size[1], 4):
-                ld.line([(0, yy), (placa.size[0], yy)], fill=cor_neon + (16,))
+                ld.line([(0, yy), (placa.size[0], yy)], fill=cor_neon_v + (16,))
             # Líneas finas de detalle (como en la referencia) también en los pasos 01-04.
             placa = Image.alpha_composite(placa, Image.composite(lineas, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             # Luz diagonal en la esquina superior derecha y líneas verticales internas.
             luz = Image.new("RGBA", placa.size, (0, 0, 0, 0))
-            ImageDraw.Draw(luz).polygon([(lw - 44, 0), (lw, 0), (lw, 30)], fill=cor_neon + (60,))
+            ImageDraw.Draw(luz).polygon([(lw - 44, 0), (lw, 0), (lw, 30)], fill=cor_neon_v + (60,))
             if not es_paso:
                 placa = Image.alpha_composite(placa, Image.composite(luz, Image.new("RGBA", placa.size, (0, 0, 0, 0)), mascara))
             verticales = Image.new("RGBA", placa.size, (0, 0, 0, 0))
             vd = ImageDraw.Draw(verticales)
-            vd.line([(7, 14), (7, lh - 14)], fill=cor_neon + (190,), width=1)
-            vd.line([(lw - 8, 14), (lw - 8, lh - 14)], fill=cor_neon + (190,), width=1)
+            vd.line([(7, 14), (7, lh - 14)], fill=cor_neon_v + (190,), width=1)
+            vd.line([(lw - 8, 14), (lw - 8, lh - 14)], fill=cor_neon_v + (190,), width=1)
             placa = Image.alpha_composite(placa, verticales)
             if es_paso:
                 interior = Image.new("RGBA", placa.size, (0, 0, 0, 0))
@@ -6701,7 +6775,7 @@ def _boton_menu_ra(
             ImageDraw.Draw(mascara_glifo).text((x_marca, y_marca), marca, font=fuente_brillo_letra, fill=255, anchor="mm")
             nucleo_glifo = mascara_glifo.filter(ImageFilter.MinFilter(3))
             base_glifo = color_activo if activa_paso else (cor_numero if es_paso else cor_nucleo)
-            tinta_glifo = tuple(int(c + (255 - c) * 0.8) for c in base_glifo)
+            tinta_glifo = (0, 229, 255) if recurso_activo else tuple(int(c + (255 - c) * 0.8) for c in base_glifo)
             capa_texto.paste(Image.new("RGBA", placa.size, tinta_glifo + (255,)), (0, 0), nucleo_glifo)
             # Nombre con letras espaciadas, en monoespaciada como la referencia.
             if es_paso:
@@ -6749,7 +6823,7 @@ def _boton_menu_ra(
             for ch, x_nombre, y_linea in caracteres_nombre:
                 ImageDraw.Draw(capa_texto).text(
                     (x_nombre, y_linea), ch, font=fuente_nombre_tecla,
-                    fill=((255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema == "verde" else ((220, 190, 255, 255) if tema in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema == "azul" else ((254, 202, 202, 255) if tema == "rojo" else (255, 218, 168, 255)))))) if es_paso else cor_texto + (255,), anchor="lm",
+                    fill=((0, 229, 255, 255) if recurso_activo else (255, 255, 255, 255) if activa_paso else ((200, 250, 225, 255) if tema_nombre == "verde" else ((220, 190, 255, 255) if tema_nombre in ("morado", "neon_morado") else ((191, 219, 254, 255) if tema_nombre == "azul" else ((254, 202, 202, 255) if tema_nombre == "rojo" else (255, 218, 168, 255)))))) if es_paso else ((0, 229, 255, 255) if recurso_activo else cor_texto + (255,)), anchor="lm",
                 )
             placa = Image.alpha_composite(placa, capa_texto)
             # Inclinación 3D que sigue al mouse (solo en los pasos 01 a 04).
@@ -6823,7 +6897,7 @@ def _boton_menu_ra(
         if estado["activo"] and not str(marca).isdigit():
             lienzo.create_text(
                 ancho - 22, centro, text="➔", anchor="e",
-                fill="#FFFFFF", font=fuente_flecha,
+                fill="#00E5FF" if tema == "cyan" else "#FFFFFF", font=fuente_flecha,
             )
 
     def pintar(encendido):
@@ -7342,7 +7416,7 @@ class AppSAPE(tk.Tk):
             texto="[ S.A.P.E. ]", fondo=(0, 0, 0), marco=True, tam=16,
         ):
             from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
-            fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+            fuente = _fuente_orbitron_pil(tam)
             sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
             caja = sonda.textbbox((0, 0), texto, font=fuente)
             ancho = caja[2] - caja[0] + 22
@@ -7374,7 +7448,7 @@ class AppSAPE(tk.Tk):
                 "DE AISLAMIENTO EN EQUIPO ELÉCTRICO PRIMARIO"
             ),
             bg="#12161A", fg="#A0AEC0",
-            font=("Segoe UI", 8, "bold"), justify="left",
+            font=("Consolas", 8, "bold"), justify="left",
         ).pack(side="left", padx=(8, 0))
         reloj = tk.Label(
             barra_superior, text="", bg="#12161A",
@@ -7420,10 +7494,10 @@ class AppSAPE(tk.Tk):
         tk.Label(
             logo, image=foto_sape_lateral, bg="#000000", bd=0,
         ).pack(pady=8)
+        foto_sub_lateral = _subtitulo_orbitron("RESISTENCIA DE AISLAMIENTO", "#F38B1A")
+        ventana._sub_lateral = foto_sub_lateral
         tk.Label(
-            panel_lateral, text="RESISTENCIA DE AISLAMIENTO",
-            bg="#000000", fg="#F38B1A",
-            font=("Segoe UI", 8, "bold"),
+            panel_lateral, image=foto_sub_lateral, bg="#000000", bd=0,
         ).pack(pady=(6, 8))
 
         pie_lateral = tk.Frame(
@@ -7555,10 +7629,9 @@ class AppSAPE(tk.Tk):
         def titulo_seccion(texto):
             fila = tk.Frame(menu_lateral, bg="#000000")
             fila.pack(fill="x", padx=16, pady=(8, 4))
-            tk.Label(
-                fila, text=texto, bg="#000000", fg="#FFFFFF",
-                font=("Consolas", 9, "bold"),
-            ).pack(side="left")
+            foto = _subtitulo_orbitron(texto, "#00FFFF", tam=11)
+            fila._foto = foto
+            tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
         def crear_boton_paso(numero, texto):
             return _boton_menu_ra(
@@ -7578,25 +7651,41 @@ class AppSAPE(tk.Tk):
         ):
             botones_paso.append(crear_boton_paso(numero_paso, texto_paso))
         titulo_seccion("RECURSOS")
-        _boton_menu_ra(
-            menu_lateral, "MODOS DE PRUEBA",
-            lambda: self.mostrar_modos_prueba_aislamiento(ventana),
-            texto_naranja=True, estilo_paso=True, fondo="#000000",
-        )
-        _boton_menu_ra(
-            menu_lateral, "FORMATOS",
-            lambda: self.mostrar_anexo_a_formatos(ventana),
-            marca="A",
-        )
-        _boton_menu_ra(
-            menu_lateral, "OPERACIÓN",
-            lambda: self.mostrar_anexo_b_operacion(ventana),
-            marca="B",
-        )
-        _boton_menu_ra(
-            menu_lateral, "RESUMEN",
-            lambda: self.mostrar_anexo_c_resumen(ventana),
-            marca="C",
+        botones_recurso = [
+            _boton_menu_ra(
+                menu_lateral, "MODOS DE PRUEBA",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 0, self.mostrar_modos_prueba_aislamiento,
+                ),
+                texto_naranja=True, estilo_paso=True, fondo="#000000",
+                tema="cyan",
+            ),
+            _boton_menu_ra(
+                menu_lateral, "FORMATOS",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 1, self.mostrar_anexo_a_formatos,
+                ),
+                marca="A", tema="cyan",
+            ),
+            _boton_menu_ra(
+                menu_lateral, "OPERACIÓN",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 2, self.mostrar_anexo_b_operacion,
+                ),
+                marca="B", tema="cyan",
+            ),
+            _boton_menu_ra(
+                menu_lateral, "RESUMEN",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 3, self.mostrar_anexo_c_resumen,
+                ),
+                marca="C", tema="cyan",
+            ),
+        ]
+        contenedor._botones_paso = botones_paso
+        contenedor._botones_recurso = botones_recurso
+        contenedor._restaurar_pasos = lambda: self._cargar_paso_aislamiento(
+            paso_actual.get(), paso_actual, contenedor, botones_paso,
         )
         self._cargar_paso_aislamiento(
             1, paso_actual, contenedor, botones_paso,
@@ -7939,9 +8028,14 @@ class AppSAPE(tk.Tk):
         self._medida_diag_ra = (0, 0)
         for indice, boton in enumerate(botones_paso, start=1):
             boton["aplicar"](indice == numero)
+        self._marcar_recursos(contenedor, None)
 
-        for widget in contenedor.winfo_children():
-            widget.destroy()
+        contenedor._limpiando = True
+        try:
+            for widget in contenedor.winfo_children():
+                widget.destroy()
+        finally:
+            contenedor._limpiando = False
         fondo = RA_VISTA_FONDO
         frame = ctk.CTkFrame(contenedor, fg_color=fondo, corner_radius=0)
         frame.pack(fill=tk.BOTH, expand=True)
@@ -8017,7 +8111,7 @@ class AppSAPE(tk.Tk):
                 text_color="#FFFFFF", fg_color="transparent",
                 font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
             ).pack(side="left", padx=(0, 14), pady=8)
-            if numero in (3, 4):
+            if numero in (1, 2, 3, 4):
                 barra_paso = tk.Canvas(
                     bloque, height=3, bg=fondo,
                     highlightthickness=0, bd=0,
@@ -8067,41 +8161,10 @@ class AppSAPE(tk.Tk):
                 border_width=2, border_color=RA_VISTA_BORDE,
             )
             tarjeta.pack(side="left", fill="both", expand=True)
-            barra_tarjeta = tk.Canvas(
-                tarjeta, height=3, bg=RA_VISTA_TARJETA,
-                highlightthickness=0, bd=0,
-            )
-            barra_tarjeta.pack(fill="x", padx=12, pady=(10, 0))
-
-            def pintar_barra_datos(_evento=None):
-                ancho = max(barra_tarjeta.winfo_width(), 4)
-                barra_tarjeta.delete("all")
-                paradas = (
-                    (0.0, (249, 115, 22)),
-                    (0.33, (250, 204, 21)),
-                    (0.66, (59, 130, 246)),
-                    (1.0, (249, 115, 22)),
-                )
-                for x in range(ancho):
-                    t = x / (ancho - 1)
-                    for i in range(len(paradas) - 1):
-                        t0, c0 = paradas[i]
-                        t1, c1 = paradas[i + 1]
-                        if t <= t1 or i == len(paradas) - 2:
-                            parte = 0 if t1 == t0 else (t - t0) / (t1 - t0)
-                            parte = max(0.0, min(1.0, parte))
-                            color = tuple(
-                                int(c0[k] + (c1[k] - c0[k]) * parte)
-                                for k in range(3)
-                            )
-                            barra_tarjeta.create_line(
-                                x, 0, x, 3, fill="#%02x%02x%02x" % color,
-                            )
-                            break
-
-            barra_tarjeta.bind("<Configure>", pintar_barra_datos)
             rejilla = ctk.CTkFrame(tarjeta, fg_color="transparent")
             rejilla.pack(fill="x", padx=18, pady=(6, 16))
+            # Animación IR.gif (corrientes y resistencia vs tiempo) a la derecha de la tarjeta.
+            self._animacion_lateral(cuerpo, tarjeta, "IR.gif", fondo)
 
             def campo(texto, fila):
                 ctk.CTkLabel(
@@ -8377,10 +8440,20 @@ class AppSAPE(tk.Tk):
             formulario = ctk.CTkFrame(frame, fg_color=fondo, corner_radius=0)
             formulario.pack(expand=True, fill="both", padx=28, pady=18)
             poner_titulos(formulario)
-            zona = tk.Frame(formulario, bg=fondo)
-            zona.pack(fill="x")
+            # Dos columnas proporcionales: tabla de pruebas a la izquierda (con su
+            # margen, nunca recortada) y la animación del material aislante a la derecha.
+            fila_pruebas = tk.Frame(formulario, bg=fondo)
+            fila_pruebas.pack(fill="both", expand=True, pady=(4, 0))
+            fila_pruebas.grid_columnconfigure(0, weight=0)
+            fila_pruebas.grid_columnconfigure(1, weight=1)
+            fila_pruebas.grid_rowconfigure(0, weight=1)
+            zona = tk.Frame(fila_pruebas, bg=fondo)
+            zona.grid(row=0, column=0, sticky="new", padx=(0, 28))
             zona.grid_columnconfigure(0, weight=1)
             self._crear_tabla_pruebas(zona, row=0)
+            zona_gif = tk.Frame(fila_pruebas, bg=fondo)
+            zona_gif.grid(row=0, column=1, sticky="nsew")
+            self._animacion_lateral(zona_gif, None, "AISLANTE.gif", fondo)
 
             tk.Frame(formulario, bg=RA_VISTA_BORDE, height=1).pack(
                 fill="x", pady=(16, 10),
@@ -8529,7 +8602,9 @@ class AppSAPE(tk.Tk):
 
                     for _titulo, filas in secciones:
                         for codigo, descripcion, color in filas:
-                            es_conexion = codigo in ("LÍNEA", "TIERRA", "GUARDA")
+                            # Una conexión vacía ("—") no parpadea: queda fija en gris.
+                            es_rol = codigo in ("LÍNEA", "TIERRA", "GUARDA")
+                            es_conexion = es_rol and not descripcion.rstrip().endswith("—")
                             medida = (
                                 modo == "mide"
                                 and not es_conexion
@@ -8551,31 +8626,8 @@ class AppSAPE(tk.Tk):
                             )
                             if es_conexion:
                                 lienzo._orden_badges.append(codigo)
-                            if medida or es_conexion:
-                                def al_fase(
-                                    grupo, badge=badge, color=color,
-                                    codigo=codigo, es_medida=medida,
-                                ):
-                                    try:
-                                        if not badge.winfo_exists():
-                                            return
-                                    except tk.TclError:
-                                        return
-                                    oculto = (
-                                        es_medida and grupo is None
-                                    ) or (
-                                        not es_medida and grupo == "CONEXIONES_OFF"
-                                    )
-                                    if oculto:
-                                        badge.configure(
-                                            fg_color="#FFF7ED", text_color=color,
-                                        )
-                                    else:
-                                        badge.configure(
-                                            fg_color=color, text_color="#FFFFFF",
-                                        )
-
-                                lienzo._oyentes_parpadeo.append(al_fase)
+                            # Las pastillas de la leyenda son fijas: en RA solo
+                            # parpadea el texto dentro del diagrama.
                             tk.Label(
                                 leyenda, text=descripcion, bg=fondo_leyenda,
                                 fg="#334155", font=("Segoe UI", 11), anchor="w",
@@ -8647,7 +8699,11 @@ class AppSAPE(tk.Tk):
                     area_diagramas, bg="#FFFFFF",
                     highlightbackground="#E5E0D5", highlightthickness=1,
                 )
-                visor.pack(fill="both", expand=True, pady=(0, 4))
+                visor.pack(side="left", fill="both", expand=True, pady=(0, 4))
+                # A la derecha: factores que afectan la medición (ST-CT-001, 3.5).
+                self._animacion_lateral(
+                    area_diagramas, visor, "FACTORES_RA.gif", "#F6F3EB",
+                )
                 barra_y = tk.Scrollbar(visor, orient="vertical")
                 barra_x = tk.Scrollbar(visor, orient="horizontal")
                 puerto = tk.Canvas(
@@ -9141,9 +9197,9 @@ class AppSAPE(tk.Tk):
         columnas = (
             ("selector", ""),
             ("prueba", "PRUEBA"),
-            ("kv", "kV CC"),
-            ("linea", "LÍNEA (+)"),
-            ("tierra", "TIERRA (-)"),
+            ("kv", "kV\nCC"),
+            ("linea", "LÍNEA\n(+)"),
+            ("tierra", "TIERRA\n(-)"),
             ("guarda", "GUARDA"),
             ("medicion", "MEDICIÓN"),
         )
@@ -9169,7 +9225,7 @@ class AppSAPE(tk.Tk):
         )
         fuente_num = ("Consolas", 12, "bold")
         fuente_kv = ("Consolas", 11)
-        fuente_badge = ("Segoe UI", 11, "bold")
+        fuente_badge = ("Segoe UI", 10, "bold")
 
         def formatear_voltaje_kv(valor):
             partes = valor.replace("/", "-").split("-")
@@ -9189,44 +9245,12 @@ class AppSAPE(tk.Tk):
             parent, fg_color="#FFFFFF", corner_radius=10,
             border_width=1, border_color="#E2E8F0",
         )
-        panel.grid(row=row, column=0, sticky="ew", pady=(4, 4))
-
-        barra = tk.Canvas(
-            panel, height=3, bg="#FFFFFF", highlightthickness=0, bd=0,
-        )
-        barra.pack(fill="x", padx=10, pady=(8, 0))
-
-        def pintar_degradado(_evento=None):
-            ancho = max(barra.winfo_width(), 4)
-            barra.delete("all")
-            paradas = (
-                (0.0, (249, 115, 22)),
-                (0.33, (250, 204, 21)),
-                (0.66, (59, 130, 246)),
-                (1.0, (249, 115, 22)),
-            )
-            for x in range(ancho):
-                t = x / (ancho - 1)
-                for i in range(len(paradas) - 1):
-                    t0, c0 = paradas[i]
-                    t1, c1 = paradas[i + 1]
-                    if t <= t1 or i == len(paradas) - 2:
-                        parte = 0 if t1 == t0 else (t - t0) / (t1 - t0)
-                        parte = max(0.0, min(1.0, parte))
-                        color = tuple(
-                            int(c0[k] + (c1[k] - c0[k]) * parte) for k in range(3)
-                        )
-                        barra.create_line(
-                            x, 0, x, 3, fill="#%02x%02x%02x" % color,
-                        )
-                        break
-
-        barra.bind("<Configure>", pintar_degradado)
+        panel.grid(row=row + 1, column=0, sticky="ew", pady=(2, 4))
 
         tabla = tk.Frame(panel, bg="#FFFFFF")
         tabla.pack(fill="x")
         pesos = (0, 0, 1, 1, 2, 2, 2, 3)
-        minimos = (4, 50, 88, 88, 110, 110, 100, 150)
+        minimos = (4, 40, 60, 84, 84, 84, 150, 140)
         for indice, (peso, minimo) in enumerate(zip(pesos, minimos)):
             tabla.grid_columnconfigure(indice, weight=peso, minsize=minimo)
 
@@ -9315,9 +9339,9 @@ class AppSAPE(tk.Tk):
             tk.Frame(marco, bg=borde, height=grosor).pack(side="bottom", fill="x")
             return marco
 
-        celda(0, 0, 46, "#F1F5F9", "#CBD5E1", 2)
+        celda(0, 0, 40, "#F1F5F9", "#CBD5E1", 2)
         for indice, (clave, titulo) in enumerate(columnas, start=1):
-            marco = celda(0, indice, 46, "#F1F5F9", "#CBD5E1", 2)
+            marco = celda(0, indice, 40, "#F1F5F9", "#CBD5E1", 2)
             if titulo:
                 tk.Label(
                     marco, text=titulo, bg="#F1F5F9", fg=color_th[clave],
@@ -9335,14 +9359,14 @@ class AppSAPE(tk.Tk):
                 "medicion": prueba["medicion"],
             }
             elegir = lambda _evento=None, i=indice_fila: seleccionar(i)
-            acento = celda(indice_fila + 1, 0, 48, "#FFFFFF", "#E2E8F0", 1)
+            acento = celda(indice_fila + 1, 0, 40, "#FFFFFF", "#E2E8F0", 1)
             marcos = []
             etiquetas = []
             widgets = {acento, *acento.winfo_children()}
             led = None
             for indice, (clave, _titulo) in enumerate(columnas, start=1):
                 marco = celda(
-                    indice_fila + 1, indice, 48, "#FFFFFF", "#E2E8F0", 1,
+                    indice_fila + 1, indice, 40, "#FFFFFF", "#E2E8F0", 1,
                 )
                 marcos.append(marco)
                 widgets.add(marco)
@@ -9361,15 +9385,18 @@ class AppSAPE(tk.Tk):
                 vacio = es_vacio(texto)
                 if clave in pildoras and not vacio:
                     color_f, tinta, borde_badge = pildoras[clave]
-                    pastilla = tk.Label(
-                        marco, text=texto, bg=color_f, fg=tinta,
-                        font=fuente_badge,
-                        padx=10, pady=4, cursor="hand2", anchor="center",
-                        highlightthickness=1, highlightbackground=borde_badge,
+                    foto_pastilla = _pastilla_redonda(
+                        texto, color_f, tinta, borde_badge, radio=8, tam=13,
+                        padx=24, pady=9,
                     )
+                    pastilla = tk.Label(
+                        marco, image=foto_pastilla, bg="#FFFFFF", bd=0, cursor="hand2",
+                    )
+                    pastilla._foto = foto_pastilla
                     pastilla.place(relx=0.5, rely=0.5, anchor="center")
                     pastilla.bind("<Button-1>", elegir)
                     widgets.add(pastilla)
+                    etiquetas.append(pastilla)
                     continue
                 if clave in pildoras:
                     etiqueta = tk.Label(
@@ -9440,10 +9467,10 @@ class AppSAPE(tk.Tk):
             font=("Segoe UI", 9, "italic"),
             wraplength=760, justify="left", anchor="w",
         )
-        etiqueta_nota.pack(fill="x", padx=24, pady=16)
+        etiqueta_nota.pack(fill="x", padx=24, pady=6)
 
         def ajustar_nota(_evento=None):
-            ancho = panel.winfo_width() - 64
+            ancho = 760
             if ancho > 240:
                 etiqueta_nota.configure(wraplength=ancho)
 
@@ -9459,7 +9486,7 @@ class AppSAPE(tk.Tk):
         if prueba is None:
             return "No hay prueba especificada."
         import sys
-        ruta = r"c:\Users\LapOne MX\Documents\Programacion Modo JEDI\S. A. P. E"
+        ruta = str(Path(__file__).resolve().parent)
         if ruta not in sys.path:
             sys.path.insert(0, ruta)
         import SAPE_1 as sape1
@@ -9920,19 +9947,41 @@ class AppSAPE(tk.Tk):
         return f"{valor / escala:g} {simbolo}"
 
 
-    def mostrar_anexo_a_formatos(self, padre):
-        visor = tk.Toplevel(padre)
-        visor.title("ANEXO A  Formatos de Prueba")
-        visor.configure(bg="#F4F6F8")
-        visor.geometry("1060x780")
-        visor.minsize(920, 640)
-        visor.transient(padre)
+    def _marcar_recursos(self, contenedor, indice):
+        """Resalta en cian el recurso activo (0 modos, 1 A, 2 B, 3 C)."""
+        for numero, boton in enumerate(getattr(contenedor, "_botones_recurso", [])):
+            boton["aplicar"](numero == indice)
 
-        barra_sup = tk.Frame(visor, bg="#1E293B")
+    def _abrir_recurso_embebido(self, contenedor, indice, abrir):
+        """Muestra modos o un anexo dentro de la ventana del módulo, en lugar de los pasos."""
+        for boton in getattr(contenedor, "_botones_paso", []):
+            boton["aplicar"](False)
+        self._marcar_recursos(contenedor, indice)
+        contenedor._limpiando = True
+        try:
+            for widget in contenedor.winfo_children():
+                widget.destroy()
+        finally:
+            contenedor._limpiando = False
+        return abrir(contenedor.winfo_toplevel(), contenedor)
+
+    def mostrar_anexo_a_formatos(self, padre, contenedor=None):
+        if contenedor is None:
+            visor = tk.Toplevel(padre)
+            visor.title("ANEXO A  Formatos de Prueba")
+            visor.configure(bg=IEXC_FONDO)
+            visor.geometry("1060x780")
+            visor.minsize(920, 640)
+            visor.transient(padre)
+        else:
+            visor = contenedor
+
+        # Barra de herramientas clara (equipo, guardar, imprimir), sin banda oscura.
+        barra_sup = tk.Frame(visor, bg=IEXC_FONDO)
         barra_sup.pack(fill="x")
         tk.Label(
             barra_sup, text="Formatos de Prueba - Anexo A",
-            bg="#1E293B", fg="#FFFFFF", font=("Segoe UI", 15, "bold"),
+            bg=IEXC_FONDO, fg="#1E293B", font=("Segoe UI", 15, "bold"),
         ).pack(side="left", padx=20, pady=14)
 
         contenido = ctk.CTkScrollableFrame(visor, fg_color="#FFFFFF")
@@ -9972,8 +10021,12 @@ class AppSAPE(tk.Tk):
                 marco, text=texto, bg=fondo, fg="#64748B",
                 font=("Segoe UI", 9, "bold"), anchor="w",
             ).pack(fill="x", pady=(0, 4))
-            entrada = ctk.CTkEntry(marco, textvariable=variable, height=30)
-            entrada.pack(fill="x")
+            # Campo con borde sólido, igual que en IEXC.
+            entrada = tk.Entry(
+                marco, textvariable=variable, bg="#FFFFFF", fg="#1E293B",
+                relief="solid", bd=1, font=("Segoe UI", 10),
+            )
+            entrada.pack(fill="x", ipady=4)
             return entrada
 
         def rejilla(padre_g, columnas_n, fondo="#FFFFFF"):
@@ -10053,6 +10106,9 @@ class AppSAPE(tk.Tk):
             ).pack(fill="x")
 
         def titulo_formato(texto):
+            _cabecera_titulo_anexo(
+                contenido, "Resistencia de Aislamiento", "ST-CT-001",
+            )
             marco_logo = tk.Frame(contenido, bg="#FFFFFF", height=100)
             marco_logo.pack(fill="x", padx=15, pady=(14, 2))
             marco_logo.pack_propagate(False)
@@ -10068,7 +10124,7 @@ class AppSAPE(tk.Tk):
                 anchor="nw", justify="left",
             ).place(x=0, y=0)
             foto_sape = _imagen_sape_ascii(
-                tam=9, fondo="#FFFFFF", color="#1E293B",
+                tam=9, fondo="#FFFFFF", color=RA_VISTA_NARANJA,
             )
             etiqueta_sape = ctk.CTkLabel(
                 marco_logo, text="", image=foto_sape, fg_color="#FFFFFF",
@@ -10078,8 +10134,8 @@ class AppSAPE(tk.Tk):
             fila_titulo_ra = tk.Frame(contenido, bg="#FFFFFF")
             fila_titulo_ra.pack(fill="x", padx=15, pady=(2, 10))
             tk.Label(
-                fila_titulo_ra, text="ST-CT-001", bg="#FFEDD5",
-                fg=RA_VISTA_NARANJA_OSCURO, font=("Consolas", 12, "bold"),
+                fila_titulo_ra, text="ST-CT-001", bg="#FEE2E2",
+                fg="#991B1B", font=("Consolas", 12, "bold"),
                 padx=10, pady=3,
             ).pack(side="left")
             tk.Label(
@@ -10223,43 +10279,76 @@ class AppSAPE(tk.Tk):
         def seccion_datos_transformador(con_terciario=True):
             # Bloque «Tipo de transformador» del formato oficial
             subtitulo_seccion("DATOS DEL TRANSFORMADOR")
-            rej_tr = rejilla(contenido, 4)
-            grupo(rej_tr, "Gerencia Regional de Transmisión", var_scratch("gerencia"), 0, 0)
-            grupo(rej_tr, "Zona", var_scratch("subarea"), 0, 1)
-            grupo_tipo = tk.Frame(rej_tr, bg="#FFFFFF")
-            grupo_tipo.grid(row=0, column=2, sticky="ew", padx=8, pady=5)
-            tk.Label(
-                grupo_tipo, text="Tipo de transformador", bg="#FFFFFF",
-                fg="#64748B", font=("Segoe UI", 9, "bold"), anchor="w",
-            ).pack(fill="x", pady=(0, 4))
-            ctk.CTkComboBox(
-                grupo_tipo, variable=self.datos_prueba["configuracion"],
-                values=("Trifásico", "Monofásico"), state="readonly",
-                height=30,
-            ).pack(fill="x")
-            grupo(rej_tr, "Clase de enfriamiento", var_scratch("clase_enf"), 0, 3)
-            grupo(rej_tr, "Año puesta en servicio", var_scratch("anio_servicio"), 1, 0)
-            grupo(rej_tr, "# Taps ± %", var_scratch("taps"), 1, 1)
-            grupo(rej_tr, "kV nom A.T.", var_scratch("kv_at"), 1, 2)
-            grupo(rej_tr, "kV nom B.T.", var_scratch("kv_bt"), 1, 3)
+            # Campos en orden, sin huecos: 4 columnas con terciario (16 campos)
+            # y 3 columnas sin él (15 campos).
+            campos = [
+                ("Tipo de transformador", None),
+                ("Clase de enfriamiento", "clase_enf"),
+                ("Año puesta en servicio", "anio_servicio"),
+                ("# Taps ± %", "taps"),
+                ("kV nom A.T.", "kv_at"),
+                ("kV nom B.T.", "kv_bt"),
+            ]
             if con_terciario:
-                grupo(rej_tr, "kV nom Terciario", var_scratch("kv_terc"), 2, 0)
-            for fila_z, num_z in enumerate((1, 2, 3), start=3):
-                grupo(rej_tr, f"%Z {num_z}", var_scratch(f"z{num_z}"), fila_z, 0)
-                grupo(rej_tr, f"a (MVA) {num_z}", var_scratch(f"z{num_z}_mva"), fila_z, 1)
-                grupo(rej_tr, f"kV {num_z}", var_scratch(f"z{num_z}_kv"), fila_z, 2)
+                campos.append(("kV nom Terciario", "kv_terc"))
+            for num_z in (1, 2, 3):
+                campos += [
+                    (f"%Z {num_z}", f"z{num_z}"),
+                    (f"a (MVA) {num_z}", f"z{num_z}_mva"),
+                    (f"kV {num_z}", f"z{num_z}_kv"),
+                ]
+            columnas_tr = 4 if con_terciario else 3
+            rej_tr = rejilla(contenido, columnas_tr)
+            for indice, (rotulo, clave) in enumerate(campos):
+                fila_c, col_c = divmod(indice, columnas_tr)
+                if clave is None:
+                    grupo_tipo = tk.Frame(rej_tr, bg="#FFFFFF")
+                    grupo_tipo.grid(row=fila_c, column=col_c, sticky="ew", padx=8, pady=5)
+                    tk.Label(
+                        grupo_tipo, text=rotulo, bg="#FFFFFF",
+                        fg="#64748B", font=("Segoe UI", 9, "bold"), anchor="w",
+                    ).pack(fill="x", pady=(0, 4))
+                    ctk.CTkComboBox(
+                        grupo_tipo, variable=self.datos_prueba["configuracion"],
+                        values=("Trifásico", "Monofásico"), state="readonly",
+                        height=30,
+                    ).pack(fill="x")
+                else:
+                    grupo(rej_tr, rotulo, var_scratch(clave), fila_c, col_c)
 
         def seccion_orden_trabajo():
             subtitulo_seccion("ORDEN DE TRABAJO")
-            rej_ot = rejilla(contenido, 3)
+            # 4 columnas: O.T., Fecha y Trabajos (ocupa 2) en la primera fila;
+            # NO. GIL, NO. RIJ, NO. RIM y NO. LICENCIA en la segunda.
+            rej_ot = rejilla(contenido, 4)
             grupo(rej_ot, "O.T.", var_scratch("ot"), 0, 0)
             grupo(rej_ot, "Fecha", var_scratch("fecha"), 0, 1)
-            grupo(rej_ot, "Programado", var_scratch("programado"), 0, 2)
-            grupo(rej_ot, "Falla", var_scratch("falla"), 1, 1)
-            grupo(rej_ot, "RIM", var_scratch("rim"), 1, 2)
-            grupo(rej_ot, "RIG", var_scratch("rig"), 2, 0)
-            grupo(rej_ot, "No. Licencia", var_scratch("licencia"), 2, 1)
-            grupo(rej_ot, "Número de registro", var_scratch("registro"), 2, 2)
+            marco_trabajos = tk.Frame(rej_ot, bg="#FFFFFF")
+            marco_trabajos.grid(row=0, column=2, columnspan=2, sticky="ew", padx=8, pady=5)
+            tk.Label(
+                marco_trabajos, text="Trabajos", bg="#FFFFFF", fg="#64748B",
+                font=("Segoe UI", 9, "bold"), anchor="w",
+            ).pack(fill="x", pady=(0, 4))
+            cuadricula_trabajos = tk.Frame(marco_trabajos, bg="#FFFFFF")
+            cuadricula_trabajos.pack(fill="x")
+            for indice_t, opcion in enumerate(
+                ("Programado", "Emergencia", "Rutina", "Prolongado"),
+            ):
+                clave_t = f"trabajo_{opcion.lower()}"
+                if clave_t not in scratch:
+                    scratch[clave_t] = tk.BooleanVar(visor, value=False)
+                ctk.CTkCheckBox(
+                    cuadricula_trabajos, text=opcion,
+                    variable=scratch[clave_t], onvalue=True, offvalue=False,
+                    text_color="#64748B",
+                ).grid(
+                    row=indice_t // 2, column=indice_t % 2, sticky="w",
+                    padx=(0, 16), pady=2,
+                )
+            grupo(rej_ot, "NO. GIL", var_scratch("rig"), 1, 0)
+            grupo(rej_ot, "NO. RIJ", var_scratch("rij"), 1, 1)
+            grupo(rej_ot, "NO. RIM", var_scratch("rim"), 1, 2)
+            grupo(rej_ot, "NO. LICENCIA", var_scratch("licencia"), 1, 3)
 
         def seccion_equipo_medicion():
             subtitulo_seccion("EQUIPO DE MEDICIÓN UTILIZADO")
@@ -10315,16 +10404,7 @@ class AppSAPE(tk.Tk):
             ))
             for indice, prueba in enumerate(pruebas):
                 fila_t = indice + 1
-                tk.Label(
-                    tabla,
-                    text=(
-                        f"{prueba['medicion']}  (L={prueba['linea']}  "
-                        f"T={prueba['tierra']}  G={prueba['guarda']})"
-                    ),
-                    bg="#FFFFFF", fg="#1E293B",
-                    font=("Segoe UI", 9, "bold"), anchor="w", padx=8,
-                    pady=7, wraplength=320, justify="left",
-                ).grid(row=fila_t, column=0, sticky="ew")
+                _etiqueta_conexion_anexo_ra(tabla, prueba).grid(row=fila_t, column=0, sticky="ew")
                 tk.Label(
                     tabla, text=formato_kv(prueba["kv"]), bg="#FFFFFF",
                     fg="#64748B", font=("Segoe UI", 9), anchor="w", padx=8,
@@ -10402,20 +10482,11 @@ class AppSAPE(tk.Tk):
             tabla.pack(fill="x", padx=15)
             cabecera_tabla(tabla, (
                 ("Prueba (Conexión)", 36), ("30 seg (MΩ)", 14),
-                ("1 min (MΩ)", 14), ("10 min (MΩ)", 14), ("ip", 12),
+                ("1 min (MΩ)", 14), ("10 min (MΩ)", 14), ("IA", 10), ("IP", 10),
             ))
             for indice, prueba in enumerate(pruebas):
                 fila_t = indice + 1
-                tk.Label(
-                    tabla,
-                    text=(
-                        f"{prueba['medicion']}  (L={prueba['linea']}  "
-                        f"T={prueba['tierra']}  G={prueba['guarda']})"
-                    ),
-                    bg="#FFFFFF", fg="#1E293B",
-                    font=("Segoe UI", 9, "bold"), anchor="w", padx=8,
-                    pady=7, wraplength=330, justify="left",
-                ).grid(row=fila_t, column=0, sticky="ew")
+                _etiqueta_conexion_anexo_ra(tabla, prueba).grid(row=fila_t, column=0, sticky="ew")
                 variables = []
                 guardadas = self._lectura_guardada_anexo_a(prueba)
                 for columna, rotulo in enumerate(
@@ -10430,31 +10501,43 @@ class AppSAPE(tk.Tk):
                         row=fila_t, column=columna, sticky="ew",
                         padx=4, pady=4,
                     )
+                etiqueta_ia = tk.Label(
+                    tabla, text="—", bg="#F8FAFC", fg="#94A3B8",
+                    font=("Segoe UI", 9, "bold"), anchor="w", padx=8, pady=7,
+                )
+                etiqueta_ia.grid(
+                    row=fila_t, column=4, sticky="ew", padx=(0, 1),
+                )
                 etiqueta_ip = tk.Label(
                     tabla, text="—", bg="#F8FAFC", fg="#94A3B8",
                     font=("Segoe UI", 9, "bold"), anchor="w", padx=8, pady=7,
                 )
                 etiqueta_ip.grid(
-                    row=fila_t, column=4, sticky="ew", padx=(0, 6),
+                    row=fila_t, column=5, sticky="ew", padx=(0, 6),
                 )
 
-                def calcular_ip(_e=None, vars_t=variables, etiqueta=etiqueta_ip):
+                def calcular_ip(
+                    _e=None, vars_t=variables,
+                    et_ia=etiqueta_ia, et_ip=etiqueta_ip,
+                ):
                     r30 = self._lectura_mohm_ra(vars_t[0].get())
                     r1 = self._lectura_mohm_ra(vars_t[1].get())
                     r10 = self._lectura_mohm_ra(vars_t[2].get())
-                    if r1 and r10:
-                        texto_ip = f"ip = {r10 / r1:.2f}"
-                        if r30:
-                            texto_ip += f"   ia = {r1 / r30:.2f}"
-                        etiqueta.config(text=texto_ip, fg="#1A202C")
+                    if r1 and r30:
+                        et_ia.config(text=f"{r1 / r30:.2f}", fg="#1A202C")
                     else:
-                        etiqueta.config(text="—", fg="#94A3B8")
+                        et_ia.config(text="—", fg="#94A3B8")
+                    if r1 and r10:
+                        et_ip.config(text=f"{r10 / r1:.2f}", fg="#1A202C")
+                    else:
+                        et_ip.config(text="—", fg="#94A3B8")
                     return "break"
 
                 for hijo in tabla.grid_slaves(row=fila_t):
                     if isinstance(hijo, ctk.CTkEntry):
                         hijo.bind("<Return>", calcular_ip, add="+")
                         hijo.bind("<FocusOut>", calcular_ip, add="+")
+                calcular_ip()
             if "2 Devanados" in equipo:
                 marco_diagrama = tk.Frame(contenido, bg="#FFFFFF")
                 marco_diagrama.pack(fill="x")
@@ -10684,16 +10767,7 @@ class AppSAPE(tk.Tk):
             ))
             for indice, prueba in enumerate(pruebas):
                 fila_t = indice + 1
-                tk.Label(
-                    tabla,
-                    text=(
-                        f"{prueba['medicion']}  (L={prueba['linea']}  "
-                        f"T={prueba['tierra']}  G={prueba['guarda']})"
-                    ),
-                    bg="#FFFFFF", fg="#1E293B",
-                    font=("Segoe UI", 9, "bold"), anchor="w", padx=8,
-                    pady=7, wraplength=300, justify="left",
-                ).grid(row=fila_t, column=0, sticky="ew")
+                _etiqueta_conexion_anexo_ra(tabla, prueba).grid(row=fila_t, column=0, sticky="ew")
                 entrada_lec = ctk.CTkEntry(
                     tabla, textvariable=tk.StringVar(visor), height=28,
                 )
@@ -10764,8 +10838,8 @@ class AppSAPE(tk.Tk):
         construir()
         visor.focus_force()
         return visor
-    def mostrar_anexo_b_operacion(self, padre):
-        visor = tk.Toplevel(padre)
+    def mostrar_anexo_b_operacion(self, padre, contenedor=None):
+        visor = _nuevo_visor(padre, contenedor)
         visor.title("ANEXO B  Operación del Equipo")
         visor.configure(bg="#FFFFFF")
         visor.geometry("820x760")
@@ -10932,9 +11006,9 @@ class AppSAPE(tk.Tk):
         ).pack(side="right", padx=30, pady=12)
         visor.focus_force()
         return visor
-    def mostrar_anexo_c_resumen(self, padre):
+    def mostrar_anexo_c_resumen(self, padre, contenedor=None):
         """Anexo C de RA: resumen del procedimiento ST-CT-001, tal como viene en el documento."""
-        visor = tk.Toplevel(padre)
+        visor = _nuevo_visor(padre, contenedor)
         visor.title("ANEXO C  Resumen de procedimiento — ST-CT-001")
         visor.configure(bg="#FFFFFF")
         visor.geometry("860x900")
@@ -11694,8 +11768,8 @@ class AppSAPE(tk.Tk):
         visor.focus_force()
         return visor
 
-    def mostrar_modos_prueba_aislamiento(self, padre):
-        visor = tk.Toplevel(padre)
+    def mostrar_modos_prueba_aislamiento(self, padre, contenedor=None):
+        visor = _nuevo_visor(padre, contenedor)
         visor.title("Guía de Modos de Prueba")
         visor.configure(bg="#FFFFFF")
         visor.geometry("680x760")
@@ -11941,7 +12015,7 @@ class AppSAPE(tk.Tk):
             texto="[ S.A.P.E. ]", fondo=(0, 0, 0), marco=True, tam=16,
         ):
             from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
-            fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+            fuente = _fuente_orbitron_pil(tam)
             sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
             caja = sonda.textbbox((0, 0), texto, font=fuente)
             ancho = caja[2] - caja[0] + 22
@@ -11972,7 +12046,7 @@ class AppSAPE(tk.Tk):
                 "TRANSFORMACIÓN (TTR)"
             ),
             bg="#12161A", fg="#A0AEC0",
-            font=("Segoe UI", 8, "bold"), justify="left",
+            font=("Consolas", 8, "bold"), justify="left",
         ).pack(side="left", padx=(8, 0))
         reloj = tk.Label(
             barra_superior, text="", bg="#12161A",
@@ -12018,9 +12092,10 @@ class AppSAPE(tk.Tk):
         tk.Label(
             logo_caja, image=foto_sape_lateral, bg="#000000", bd=0,
         ).pack(pady=8)
+        foto_sub_lateral = _subtitulo_orbitron("RELACIÓN DE TRANSFORMACIÓN (TTR)", "#A78BFA")
+        ventana._sub_lateral = foto_sub_lateral
         tk.Label(
-            panel_lateral, text="RELACIÓN DE TRANSFORMACIÓN (TTR)",
-            bg="#000000", fg="#A78BFA", font=("Segoe UI", 8, "bold"),
+            panel_lateral, image=foto_sub_lateral, bg="#000000", bd=0,
         ).pack(pady=(6, 8))
 
         pie_lateral = tk.Frame(
@@ -12145,10 +12220,9 @@ class AppSAPE(tk.Tk):
         def titulo_seccion(texto):
             fila = tk.Frame(panel_lateral, bg=fondo_lateral)
             fila.pack(fill="x", padx=16, pady=(8, 4))
-            tk.Label(
-                fila, text=texto, bg=fondo_lateral, fg="#FFFFFF",
-                font=("Consolas", 9, "bold"),
-            ).pack(side="left")
+            foto = _subtitulo_orbitron(texto, "#00FFFF", tam=11)
+            fila._foto = foto
+            tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
         def crear_boton_paso(numero, texto):
             boton = _boton_menu_ra(
@@ -12167,33 +12241,48 @@ class AppSAPE(tk.Tk):
         crear_boton_paso(3, "DIAGRAMA VECTORIAL")
         crear_boton_paso(4, "CAPTURA DE LECTURAS")
         titulo_seccion("RECURSOS")
-        _boton_menu_ra(
-            panel_lateral, "MODOS DE PRUEBA",
-            lambda: self.mostrar_modos_ttr(ventana),
-            tema="neon_morado", estilo_paso=True, fondo=fondo_lateral,
-        )
-        _boton_menu_ra(
-            panel_lateral, "FORMATOS",
-            lambda: self.mostrar_anexo_a_ttr(ventana),
-            tema="neon_morado", marca="A", fondo=fondo_lateral,
-        )
-        _boton_menu_ra(
-            panel_lateral, "OPERACIÓN",
-            lambda: self.mostrar_anexo_b_ttr(ventana),
-            tema="neon_morado", marca="B", fondo=fondo_lateral,
-        )
-        _boton_menu_ra(
-            panel_lateral, "RESUMEN",
-            lambda: self.mostrar_anexo_c_ttr(ventana),
-            tema="neon_morado", marca="C", fondo=fondo_lateral,
+        botones_recurso = [
+            _boton_menu_ra(
+                panel_lateral, "MODOS DE PRUEBA",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 0, self.mostrar_modos_ttr,
+                ),
+                tema="cyan", tema_reposo="morado", estilo_paso=True, fondo=fondo_lateral,
+            ),
+            _boton_menu_ra(
+                panel_lateral, "FORMATOS",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 1, self.mostrar_anexo_a_ttr,
+                ),
+                tema="cyan", tema_reposo="morado", marca="A", fondo=fondo_lateral,
+            ),
+            _boton_menu_ra(
+                panel_lateral, "OPERACIÓN",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 2, self.mostrar_anexo_b_ttr,
+                ),
+                tema="cyan", tema_reposo="morado", marca="B", fondo=fondo_lateral,
+            ),
+            _boton_menu_ra(
+                panel_lateral, "RESUMEN",
+                lambda: self._abrir_recurso_embebido(
+                    contenedor, 3, self.mostrar_anexo_c_ttr,
+                ),
+                tema="cyan", tema_reposo="morado", marca="C", fondo=fondo_lateral,
+            ),
+        ]
+        contenedor._botones_paso = botones_paso
+        contenedor._botones_recurso = botones_recurso
+        contenedor._restaurar_pasos = lambda: self._cargar_paso_ttr(
+            paso_actual.get(), paso_actual, contenedor, botones_paso,
         )
 
         self._cargar_paso_ttr(1, paso_actual, contenedor, botones_paso)
         ventana.focus_force()
         return ventana
 
-    def _visor_guia_ttr(self, padre, titulo, secciones):
-        visor = tk.Toplevel(padre)
+    def _visor_guia_ttr(self, padre, titulo, secciones, contenedor=None):
+        visor = _nuevo_visor(padre, contenedor)
         visor.title(titulo)
         visor.configure(bg="#FFFFFF")
         visor.geometry("720x700")
@@ -12233,7 +12322,7 @@ class AppSAPE(tk.Tk):
         visor.focus_force()
         return visor
 
-    def mostrar_modos_ttr(self, padre):
+    def mostrar_modos_ttr(self, padre, contenedor=None):
         self._visor_guia_ttr(padre, "Modos de prueba", (
             ("TTR manual James G. Biddle", (
                 "Opera con dos transformadores en paralelo. Incluye generador manual de corriente alterna, transformador de referencia ajustable de 0 a 130, selectores S1, S2, S3 y R4, galvanómetro de cero central, voltmetro de excitación y ampermetro de magnetización.",
@@ -12247,24 +12336,71 @@ class AppSAPE(tk.Tk):
                 "Medición trifásica. El procedimiento cubre monofásicos de dos devanados, trifásicos de dos devanados y trifásicos de tres devanados.",
                 "Nunca se intercambian las terminales de alto y bajo voltaje: una conexión invertida puede dañar el equipo o el transformador.",
             )),
-        ))
+        ), contenedor)
 
-    def mostrar_anexo_a_ttr(self, padre):
+    def mostrar_anexo_a_ttr(self, padre, contenedor=None):
         """Formato del Anexo A de TTR (ST-CT-007): datos, tabla por tap y firmas."""
-        visor = tk.Toplevel(padre)
-        visor.title("ANEXO A  Formatos de Prueba — Relación de Transformación")
-        visor.configure(bg="#F4F6F8")
-        visor.geometry("1180x800")
-        visor.minsize(980, 640)
-        visor.transient(padre)
-        barra_sup = tk.Frame(visor, bg="#1E293B")
+        if contenedor is None:
+            visor = tk.Toplevel(padre)
+            visor.title("ANEXO A  Formatos de Prueba — Relación de Transformación")
+            visor.configure(bg=IEXC_FONDO)
+            visor.geometry("1180x800")
+            visor.minsize(980, 640)
+            visor.transient(padre)
+        else:
+            visor = contenedor
+        # Barra de herramientas clara, sin banda oscura.
+        barra_sup = tk.Frame(visor, bg=IEXC_FONDO)
         barra_sup.pack(fill="x")
         tk.Label(
             barra_sup, text="Formatos de Prueba - Anexo A",
-            bg="#1E293B", fg="#FFFFFF", font=("Segoe UI", 15, "bold"),
+            bg=IEXC_FONDO, fg="#1E293B", font=("Segoe UI", 15, "bold"),
         ).pack(side="left", padx=20, pady=14)
         contenido = ctk.CTkScrollableFrame(visor, fg_color="#FFFFFF")
         contenido.pack(fill="both", expand=True, padx=18, pady=18)
+
+        def reconstruir():
+            # Al cambiar de equipo se vuelve a armar el formato completo.
+            for hijo in visor.winfo_children():
+                hijo.destroy()
+            self.mostrar_anexo_a_ttr(padre, visor)
+
+        def al_cambiar_equipo(_valor=None):
+            visor.after(10, reconstruir)
+
+        # Botones y equipo en la misma posición que en RA y FP.
+        ctk.CTkButton(
+            barra_sup, text="GUARDAR", fg_color=TTR_MORADO,
+            hover_color=TTR_MORADO_OSCURO, text_color="white",
+            font=ctk.CTkFont(weight="bold"), width=110, height=34,
+            command=lambda: guardar(),
+        ).pack(side="right", padx=(12, 24), pady=10)
+        ctk.CTkButton(
+            barra_sup, text="IMPRIMIR", fg_color=TTR_MORADO,
+            hover_color=TTR_MORADO_OSCURO, text_color="white",
+            font=ctk.CTkFont(weight="bold"), width=110, height=34,
+            command=lambda: _imprimir_formato_carta(
+                contenido, "Anexo A — Relación de Transformación (TTR)",
+            ),
+        ).pack(side="right", padx=(12, 0), pady=10)
+        barra_filtros = tk.Frame(visor, bg="#334155")
+        barra_filtros.pack(fill="x", after=barra_sup)
+        tk.Label(
+            barra_filtros, text="EQUIPO", bg="#334155", fg="#CBD5E1",
+            font=("Segoe UI", 9, "bold"),
+        ).pack(side="left", padx=(20, 8), pady=8)
+        ctk.CTkComboBox(
+            barra_filtros, variable=self.datos_ttr["tipo_equipo"],
+            values=(
+                "Transformadores de 2 Devanados",
+                "Transformadores de 3 Devanados",
+                "Autotransformadores",
+                "Reactores",
+            ),
+            state="readonly", width=360,
+            button_color=TTR_MORADO_OSCURO, button_hover_color=TTR_MORADO_HOVER,
+            command=al_cambiar_equipo,
+        ).pack(side="left", pady=8)
 
         datos = self.datos_ttr
         equipo = datos["tipo_equipo"].get().strip()
@@ -12293,7 +12429,11 @@ class AppSAPE(tk.Tk):
                 marco, text=texto, bg="#FFFFFF", fg="#64748B",
                 font=("Segoe UI", 9, "bold"), anchor="w",
             ).pack(fill="x", pady=(0, 4))
-            ctk.CTkEntry(marco, textvariable=variable, height=30).pack(fill="x")
+            # Campo con borde sólido, igual que en IEXC.
+            tk.Entry(
+                marco, textvariable=variable, bg="#FFFFFF", fg="#1E293B",
+                relief="solid", bd=1, font=("Segoe UI", 10),
+            ).pack(fill="x", ipady=4)
 
         def grupo_combo(padre_g, texto, variable, valores, fila, columna):
             marco = tk.Frame(padre_g, bg="#FFFFFF")
@@ -12322,6 +12462,7 @@ class AppSAPE(tk.Tk):
                 font=("Segoe UI", 10, "bold"), anchor="w",
             ).pack(fill="x", padx=15, pady=(12, 2))
 
+        _cabecera_titulo_anexo(contenido, "Relación de Transformación", "ST-CT-007")
         marco_logo = tk.Frame(contenido, bg="#FFFFFF", height=100)
         marco_logo.pack(fill="x", padx=15, pady=(14, 2))
         marco_logo.pack_propagate(False)
@@ -12334,7 +12475,7 @@ class AppSAPE(tk.Tk):
             marco_logo, text=CFE_ASCII, bg="#FFFFFF", fg="#008E60",
             font=("Consolas", 10, "bold"), anchor="nw", justify="left",
         ).place(x=0, y=0)
-        foto_sape = _imagen_sape_ascii(tam=9, fondo="#FFFFFF", color="#1E293B")
+        foto_sape = _imagen_sape_ascii(tam=9, fondo="#FFFFFF", color=TTR_MORADO)
         etiqueta_sape = ctk.CTkLabel(
             marco_logo, text="", image=foto_sape, fg_color="#FFFFFF",
         )
@@ -12343,8 +12484,8 @@ class AppSAPE(tk.Tk):
         fila_titulo = tk.Frame(contenido, bg="#FFFFFF")
         fila_titulo.pack(fill="x", padx=15, pady=(2, 10))
         tk.Label(
-            fila_titulo, text="ST-CT-007", bg=TTR_VISTA_PASTEL,
-            fg=TTR_MORADO_OSCURO, font=("Consolas", 12, "bold"), padx=10, pady=3,
+            fila_titulo, text="ST-CT-007", bg="#FEE2E2",
+            fg="#991B1B", font=("Consolas", 12, "bold"), padx=10, pady=3,
         ).pack(side="left")
         tk.Label(
             fila_titulo,
@@ -12524,25 +12665,10 @@ class AppSAPE(tk.Tk):
                 return
             messagebox.showinfo("Anexo A", "Anexo A de TTR guardado.", parent=visor)
 
-        for texto_boton, comando in (
-            ("GUARDAR", guardar),
-            (
-                "IMPRIMIR",
-                lambda: _imprimir_formato_carta(
-                    contenido, "Anexo A — Relación de Transformación (TTR)",
-                ),
-            ),
-        ):
-            ctk.CTkButton(
-                barra_sup, text=texto_boton, fg_color=TTR_MORADO,
-                hover_color=TTR_MORADO_OSCURO, text_color="white",
-                font=ctk.CTkFont(weight="bold"), width=110, height=34,
-                command=comando,
-            ).pack(side="right", padx=(12, 24), pady=10)
         visor.focus_force()
         return visor
 
-    def mostrar_anexo_b_ttr(self, padre):
+    def mostrar_anexo_b_ttr(self, padre, contenedor=None):
         self._visor_guia_ttr(padre, "Anexo B: Operación", (
             ("TTR manual", (
                 "Comprobar balance, relación cero y relación unitaria antes de conectar el equipo bajo prueba.",
@@ -12556,23 +12682,117 @@ class AppSAPE(tk.Tk):
             ("Precaución", (
                 "No intercambiar las terminales de alto y bajo voltaje. Las terminales H0 y X0 que no se usen deben mantenerse alejadas de tierra y del personal, porque pueden energizarse durante la medición.",
             )),
-        ))
+        ), contenedor)
 
-    def mostrar_anexo_c_ttr(self, padre):
-        self._visor_guia_ttr(padre, "Anexo C: Resumen", (
-            ("En qué consiste", (
-                "Obtiene el número de vueltas de los devanados, la relación entre voltajes primario y secundario, o la relación entre sus corrientes.",
-                "a = Vp / Vs    y    a = Is / Ip.",
+    def mostrar_anexo_c_ttr(self, padre, contenedor=None):
+        """Anexo C de TTR: resumen del procedimiento ST-CT-007, tal como viene en el documento."""
+        visor = _nuevo_visor(padre, contenedor)
+        visor.title("ANEXO C  Resumen de procedimiento — ST-CT-007")
+        visor.configure(bg="#FFFFFF")
+        visor.geometry("860x900")
+        visor.transient(padre)
+        cuerpo = ctk.CTkScrollableFrame(visor, fg_color="#FFFFFF")
+        cuerpo.pack(fill="both", expand=True, padx=12, pady=12)
+        tk.Label(
+            cuerpo,
+            text=(
+                "Anexo C Resumen del procedimiento para la medición de relación "
+                "de transformación (TTR)"
+            ),
+            bg="#FFFFFF", fg="#1E293B", font=("Segoe UI", 12, "bold"),
+            anchor="w", justify="left", wraplength=780,
+        ).pack(fill="x", pady=(0, 12))
+        cabecera_c = tk.Frame(cuerpo, bg="#2E1065")
+        cabecera_c.pack(fill="x", pady=(0, 10))
+        tk.Label(
+            cabecera_c, text="PROCEDIMIENTO ST-CT-007", bg="#2E1065", fg=TTR_MORADO_PASTEL,
+            font=("Segoe UI", 9, "bold"), anchor="w", padx=16, pady=10,
+        ).pack(fill="x")
+        tk.Label(
+            cabecera_c,
+            text="Procedimiento para la medición de relación de transformación",
+            bg="#2E1065", fg="#FFFFFF", font=("Segoe UI", 11, "bold"),
+            anchor="w", justify="left", wraplength=760, padx=16, pady=12,
+        ).pack(fill="x")
+        filas_ttr = (
+            ("En que consiste la medición", (
+                "En obtener a través de una la medición: el número de vueltas de los "
+                "devanados, la relación entre voltajes primario y secundario o la "
+                "relación entre corrientes de los devanados.",
             )),
-            ("Qué detecta", (
-                "Terminales, derivaciones y conexiones internas. Polaridad y continuidad. Espiras en corto circuito. Problemas de corrientes circulantes y reparto de carga en transformadores en paralelo.",
+            ("Que detecta la medición", (
+                "Identificación y verificación de terminales, derivaciones (taps) y sus "
+                "conexiones internas.",
+                "Determinación y comprobación de polaridad y continuidad.",
+                "Identificación de espiras en corto circuito.",
+                "En la investigación de problemas relacionados con corrientes "
+                "circulantes y distribución de carga en transformadores en paralelo.",
+                "Determinación del número de espiras en bobinas de transformadores "
+                "(por métodos suplementarios).",
             )),
-            ("Criterio", (
-                "En la primera medición, al entregar el transformador, la diferencia no debe ser mayor de 0.5%.",
-                "%DIF = 100 × (RT − RM) / RT, donde RT es la relación teórica y RM la medida.",
-                "Con más de dos devanados se hacen mediciones monofásicas y antes hay que interpretar el diagrama vectorial. La fase central puede medir un poco más alta que las fases 1 y 3.",
+            ("Equipo de medición", ("Medidor de relación de transformación (TTR).",)),
+            ("Valores o límites recomendados", ("N/A",)),
+            ("Comparación de valores", (
+                "Como regla general se aplica que el por ciento de diferencia no debe "
+                "ser mayor de 0.5. Este valor únicamente aplica para la primera medición "
+                "que se realiza en el transformador, es decir cuando el fabricante "
+                "entrega a CFE el transformador con el máximo de diferencia de 0.5 en "
+                "la relación de transformación.",
             )),
-        ))
+            ("Correcciones", (
+                "%DIF = ( (RT − RM) / RT ) × 100",
+                "donde:",
+                "%DIF = Porcentaje de diferencia entre la relación teórica y la medida",
+                "RT = Relación teórica",
+                "RM = Relación medida",
+            )),
+            ("Ecuaciones para cálculo", (
+                "Vp / Vs = a",
+                "a = Relación de transformación",
+                "Vp = Voltaje en el primario (V)",
+                "Vs = Voltaje en el secundario (V)",
+                "Is / Ip = a",
+                "a = Relación de transformación",
+                "Ip = Corriente en el primario (A)",
+                "Is = Corriente en el secundario (A)",
+            )),
+            ("Recomendaciones", (
+                "Para transformadores con más de dos devanados la medición de la "
+                "relación de espiras, consiste de “n” mediciones monofásicas.",
+                "Antes de realizar la medición en un transformador de tres devanados, "
+                "es necesario interpretar el diagrama vectorial; para hacer las "
+                "conexiones correctamente.",
+                "Cuando se miden las fases 1 ó 3 en un transformador trifásico, el "
+                "circuito magnético incluye a la pierna adyacente (fase 2) y la pierna "
+                "externa.",
+                "Cuando se mide la fase 2 o central, el circuito magnético incluye las "
+                "dos piernas adyacentes. Por lo tanto, los valores de relación medidos "
+                "en la fase central serán ligeramente mayores que los correspondientes "
+                "a las fases 1 y 3. Sin embargo, la magnitud de estas diferencias es "
+                "pequeña en transformadores bien diseñados.",
+            )),
+        )
+        for rotulo, textos in filas_ttr:
+            tarjeta_c = tk.Frame(
+                cuerpo, bg="#FFFFFF",
+                highlightbackground="#E2E8F0", highlightthickness=1,
+            )
+            tarjeta_c.pack(fill="x", pady=5)
+            tk.Frame(tarjeta_c, bg=TTR_MORADO, width=5).pack(side="left", fill="y")
+            contenido_c = tk.Frame(tarjeta_c, bg="#FFFFFF")
+            contenido_c.pack(side="left", fill="x", expand=True, padx=16, pady=12)
+            tk.Label(
+                contenido_c, text=rotulo.upper(), bg="#FFFFFF", fg=TTR_MORADO_HOVER,
+                font=("Segoe UI", 9, "bold"), anchor="w",
+            ).pack(fill="x", pady=(0, 4))
+            for texto_c in textos:
+                tk.Label(
+                    contenido_c, text=texto_c, bg="#FFFFFF", fg="#0F172A",
+                    font=("Segoe UI", 10), anchor="w", justify="left",
+                    wraplength=720,
+                ).pack(fill="x", pady=2)
+        visor.focus_force()
+        return visor
 
     # ── Pasos 01 a 04, mismo formato que RA y FP ────────────────────────
 
@@ -12596,8 +12816,13 @@ class AppSAPE(tk.Tk):
         paso_actual.set(numero)
         for indice, boton in enumerate(botones_paso, start=1):
             boton["aplicar"](indice == numero)
-        for hijo in contenedor.winfo_children():
-            hijo.destroy()
+        self._marcar_recursos(contenedor, None)
+        contenedor._limpiando = True
+        try:
+            for hijo in contenedor.winfo_children():
+                hijo.destroy()
+        finally:
+            contenedor._limpiando = False
         fondo = RA_VISTA_FONDO
         frame = tk.Frame(contenedor, bg=fondo)
         frame.pack(fill=tk.BOTH, expand=True)
@@ -13214,8 +13439,24 @@ class AppSAPE(tk.Tk):
 
     def _formulario_ttr(self, frame, cargar_paso):
         datos = self.datos_ttr
-        formulario = tk.Frame(frame, bg=RA_VISTA_FONDO)
-        formulario.pack(anchor="w", fill="x")
+        # Fila: formulario a la izquierda y tabla de taps a la derecha.
+        fila_datos = tk.Frame(frame, bg=RA_VISTA_FONDO)
+        fila_datos.pack(fill="both", expand=True)
+        formulario = tk.Frame(fila_datos, bg=RA_VISTA_FONDO)
+        formulario.pack(side="left", anchor="nw")
+
+        # Panel derecho con tabla de taps
+        panel_derecho = tk.Frame(fila_datos, bg=RA_VISTA_FONDO)
+        panel_derecho.pack(side="right", anchor="ne", padx=(20, 0), pady=20)
+        tk.Label(
+            panel_derecho, text="Posiciones de Tap", bg=RA_VISTA_FONDO,
+            fg="#596573", font=("Segoe UI", 11, "bold"),
+        ).pack(anchor="w", pady=(0, 10))
+        foto_taps = _tabla_taps_pil()
+        panel_derecho._foto_taps = foto_taps
+        tk.Label(
+            panel_derecho, image=foto_taps, bg=RA_VISTA_FONDO, bd=0,
+        ).pack()
         fuente = ctk.CTkFont(family="Segoe UI", size=14, weight="bold")
         fuente_opcion = ctk.CTkFont(family="Segoe UI", size=14)
 
@@ -13700,15 +13941,15 @@ class AppSAPE(tk.Tk):
         panel.pack(fill="both", expand=True)
         prueba = self.prueba_ttr
 
-        def tarjeta(titulo, color):
+        def tarjeta(titulo, color, fuente=("Consolas", 22, "bold")):
             caja = tk.Frame(
                 panel, bg="#FFFFFF",
                 highlightbackground="#E2E8F0", highlightthickness=1,
             )
             caja.pack(fill="x", pady=(0, 12))
             tk.Label(
-                caja, text=titulo, bg="#FFFFFF", fg="#FF4A80",
-                font=("Consolas", 22, "bold"), anchor="w",
+                caja, text=titulo, bg="#FFFFFF", fg=color,
+                font=fuente, anchor="w",
             ).pack(anchor="w", padx=14, pady=(8, 0))
             cuerpo = tk.Frame(caja, bg="#FFFFFF")
             cuerpo.pack(fill="x", padx=6, pady=(0, 8))
@@ -13724,9 +13965,11 @@ class AppSAPE(tk.Tk):
             )
             return lienzo, leyenda
 
-        medicion, leyenda_mide = tarjeta("DIAGRAMA FASORIAL", _TTR_ROSA_PIE)
+        medicion, leyenda_mide = tarjeta(
+            "DIAGRAMA FASORIAL", "#0F172A", ("Segoe UI Black", 20),
+        )
         conexiones, leyenda_cables = tarjeta(
-            "ESQUEMA DE CONEXIONES", _TTR_ROSA_PIE,
+            "ESQUEMA DE CONEXIONES", NEON,
         )
         modo_med = datos["medicion_realizar"].get()
         polaridad = datos["polaridad"].get()
@@ -13745,7 +13988,7 @@ class AppSAPE(tk.Tk):
 
         def aplicar_parpadeo():
             linea_visible = self._vector_mide_visible
-            tinta = TTR_ROSA_MEDICION if linea_visible else "#FFFFFF"
+            tinta = TTR_FASOR_AMARILLO if linea_visible else TTR_FASOR_FONDO
             fase = "hidden" if linea_visible else "normal"
             try:
                 if not medicion.winfo_exists():
@@ -13787,6 +14030,7 @@ class AppSAPE(tk.Tk):
             for lienzo, modo in ((medicion, "mide"), (conexiones, "cables")):
                 lienzo.configure(width=ancho)
                 _dibujar_vector_ttr(lienzo, clave, prueba, modo)
+            _oscurecer_fasorial_ttr(medicion, n_grupos)
             aplicar_parpadeo()
 
         def parpadear():
@@ -13856,7 +14100,7 @@ class AppSAPE(tk.Tk):
             texto="[ S.A.P.E. ]", fondo=(0, 0, 0), marco=True, tam=16,
         ):
             from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
-            fuente = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+            fuente = _fuente_orbitron_pil(tam)
             sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
             caja = sonda.textbbox((0, 0), texto, font=fuente)
             ancho = caja[2] - caja[0] + 22
@@ -13887,7 +14131,7 @@ class AppSAPE(tk.Tk):
                 "EN AISLAMIENTO DE EQUIPO ELÉCTRICO"
             ),
             bg="#12161A", fg="#A0AEC0",
-            font=("Segoe UI", 8, "bold"), justify="left",
+            font=("Consolas", 8, "bold"), justify="left",
         ).pack(side="left", padx=(8, 0))
         reloj = tk.Label(
             barra_superior, text="", bg="#12161A",
@@ -13931,10 +14175,10 @@ class AppSAPE(tk.Tk):
         tk.Label(
             logo, image=foto_sape_lateral, bg="#000000", bd=0,
         ).pack(pady=8)
+        foto_sub_lateral = _subtitulo_orbitron("FACTOR DE POTENCIA AL AISLAMIENTO", FP_VISTA_VERDE_CLARO)
+        ventana._sub_lateral = foto_sub_lateral
         tk.Label(
-            panel_lateral, text="FACTOR DE POTENCIA AL AISLAMIENTO",
-            bg="#000000", fg=FP_VISTA_VERDE_CLARO,
-            font=("Segoe UI", 8, "bold"),
+            panel_lateral, image=foto_sub_lateral, bg="#000000", bd=0,
         ).pack(pady=(6, 8))
 
         pie_lateral = tk.Frame(
@@ -14061,10 +14305,9 @@ class AppSAPE(tk.Tk):
         def titulo_seccion(texto):
             fila = tk.Frame(menu_lateral, bg="#000000")
             fila.pack(fill="x", padx=16, pady=(8, 4))
-            tk.Label(
-                fila, text=texto, bg="#000000", fg="#FFFFFF",
-                font=("Consolas", 9, "bold"),
-            ).pack(side="left")
+            foto = _subtitulo_orbitron(texto, "#00FFFF", tam=11)
+            fila._foto = foto
+            tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
         titulo_seccion("PROCESO DE PRUEBA")
         for numero_paso, texto_paso in (
@@ -14081,21 +14324,27 @@ class AppSAPE(tk.Tk):
                 marca=f"{numero_paso:02d}", tema="verde",
             ))
         titulo_seccion("RECURSOS")
-        _boton_menu_ra(
-            menu_lateral, "MODOS DE PRUEBA",
-            lambda: self.mostrar_modos_fp(ventana),
-            texto_naranja=True, tema="verde", estilo_paso=True, fondo="#000000",
-        )
-        for marca_recurso, texto_recurso, abrir in (
+        botones_recurso = []
+        for indice_recurso, (marca_recurso, texto_recurso, abrir) in enumerate((
+            (None, "MODOS DE PRUEBA", self.mostrar_modos_fp),
             ("A", "FORMATOS", self.mostrar_anexo_a_fp),
             ("B", "OPERACIÓN", self.mostrar_anexo_b_fp),
             ("C", "RESUMEN", self.mostrar_anexo_c_fp),
-        ):
-            _boton_menu_ra(
+        )):
+            botones_recurso.append(_boton_menu_ra(
                 menu_lateral, texto_recurso,
-                lambda abrir=abrir: abrir(ventana),
-                marca=marca_recurso, tema="verde",
-            )
+                lambda abrir=abrir, indice=indice_recurso: (
+                    self._abrir_recurso_embebido(contenedor, indice, abrir)
+                ),
+                marca=marca_recurso or "", texto_naranja=marca_recurso is None,
+                estilo_paso=marca_recurso is None, tema="cyan", tema_reposo="verde",
+                fondo="#000000" if marca_recurso is None else "#1C2128",
+            ))
+        contenedor._botones_paso = botones_paso
+        contenedor._botones_recurso = botones_recurso
+        contenedor._restaurar_pasos = lambda: self._cargar_paso_fp(
+            paso_actual.get(), paso_actual, contenedor, botones_paso,
+        )
         self._cargar_paso_fp(1, paso_actual, contenedor, botones_paso)
         # El menú web abre FP con la ventana principal oculta. Una ventana
         # transient de un padre oculto también queda oculta.
@@ -14262,8 +14511,13 @@ class AppSAPE(tk.Tk):
         paso_actual.set(numero)
         for indice, boton in enumerate(botones_paso, start=1):
             boton["aplicar"](indice == numero)
-        for hijo in contenedor.winfo_children():
-            hijo.destroy()
+        self._marcar_recursos(contenedor, None)
+        contenedor._limpiando = True
+        try:
+            for hijo in contenedor.winfo_children():
+                hijo.destroy()
+        finally:
+            contenedor._limpiando = False
         fondo = RA_VISTA_FONDO
         frame = tk.Frame(contenedor, bg=fondo)
         frame.pack(fill=tk.BOTH, expand=True)
@@ -14314,7 +14568,7 @@ class AppSAPE(tk.Tk):
         fila_titulo = tk.Frame(izquierda, bg=fondo)
         fila_titulo.pack(anchor="w")
         tk.Label(
-            fila_titulo, text="Factor de Potencia",
+            fila_titulo, text="Factor de Potencia al Aislamiento",
             bg=fondo, fg="#1A202C", font=("Segoe UI", 26, "bold"),
         ).pack(side="left")
         pastilla = ctk.CTkFrame(
@@ -14352,7 +14606,7 @@ class AppSAPE(tk.Tk):
             text_color="#FFFFFF", fg_color="transparent",
             font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
         ).pack(side="left", padx=(0, 14), pady=8)
-        if numero in (3, 4):
+        if numero in (1, 2, 3, 4):
             _barra_degradada_fp(bloque, fondo, pady=(12, 0))
         else:
             tk.Frame(bloque, bg=RA_VISTA_BORDE, height=2).pack(
@@ -14391,18 +14645,95 @@ class AppSAPE(tk.Tk):
         boton.bind("<FocusOut>", lambda _e=None: boton.marcar(False), add="+")
         return boton
 
+    def _animacion_lateral(self, fila, tarjeta, archivo, fondo):
+        """Pone un GIF de "imagenes sape" a la derecha de `tarjeta` dentro de `fila`
+        (o centrado en `fila` si `tarjeta` es None).
+
+        Se escala al espacio libre (sin pasar de su tamaño original), se vuelve a
+        ajustar al cambiar el tamaño de la ventana y se oculta si no cabe.
+        """
+        try:
+            from PIL import Image as _ImagenRef, ImageTk as _ImagenTkRef, ImageSequence as _Secuencia
+            _gif = _ImagenRef.open(Path(__file__).with_name("imagenes sape") / archivo)
+            _originales, _duraciones = [], []
+            for _cuadro in _Secuencia.Iterator(_gif):
+                _originales.append(_cuadro.convert("RGB"))
+                _duraciones.append(max(40, int(_cuadro.info.get("duration", 100))))
+        except Exception:
+            return None
+        _ancho0, _alto0 = _originales[0].size
+        _etiqueta_gif = tk.Label(fila, bg=fondo, bd=0)
+        _estado_gif = {"ancho": 0, "cuadros": [], "pendiente": None}
+
+        def _avanzar_gif(indice=0):
+            try:
+                cuadros = _estado_gif["cuadros"]
+                if cuadros:
+                    indice %= len(cuadros)
+                    _etiqueta_gif.configure(image=cuadros[indice])
+                _etiqueta_gif.after(
+                    _duraciones[indice % len(_duraciones)], _avanzar_gif, indice + 1,
+                )
+            except tk.TclError:
+                pass  # La pantalla se cerró o cambió de paso.
+
+        def _ajustar_gif():
+            _estado_gif["pendiente"] = None
+            ocupado = tarjeta.winfo_reqwidth() + 24 if tarjeta is not None else 0
+            libre_x = fila.winfo_width() - ocupado
+            libre_y = fila.winfo_height() - 8
+            ancho = int(min(libre_x, _ancho0, libre_y * _ancho0 / _alto0))
+            if ancho < 260:
+                _etiqueta_gif.pack_forget()
+                _estado_gif["ancho"] = 0
+                return
+            if abs(ancho - _estado_gif["ancho"]) < 16:
+                return
+            alto = int(ancho * _alto0 / _ancho0)
+            _estado_gif["cuadros"] = [
+                _ImagenTkRef.PhotoImage(c.resize((ancho, alto), _ImagenRef.LANCZOS))
+                for c in _originales
+            ]
+            _etiqueta_gif._cuadros = _estado_gif["cuadros"]
+            _estado_gif["ancho"] = ancho
+            if not _etiqueta_gif.winfo_manager():
+                if tarjeta is None:
+                    _etiqueta_gif.pack(expand=True, anchor="center")
+                else:
+                    _etiqueta_gif.pack(side="right", anchor="center", padx=(24, 0))
+
+        def _ajustar_seguro():
+            try:
+                _ajustar_gif()
+            except tk.TclError:
+                pass  # La pantalla se cerró mientras se reescalaba.
+
+        def _programar_ajuste(_evento=None):
+            if _estado_gif["pendiente"] is None:
+                try:
+                    _estado_gif["pendiente"] = fila.after(150, _ajustar_seguro)
+                except tk.TclError:
+                    pass
+
+        fila.bind("<Configure>", _programar_ajuste, add="+")
+        _avanzar_gif()
+        return _etiqueta_gif
+
     def _formulario_fp(self, cuerpo, ir):
         datos = self.datos_fp
         fuente_opcion = ctk.CTkFont(family="Segoe UI", size=14)
+        # Fila: tarjeta de datos a la izquierda y la animación FP.gif a la derecha.
+        fila_datos = tk.Frame(cuerpo, bg=RA_VISTA_FONDO)
+        fila_datos.pack(fill="both", expand=True)
         tarjeta = ctk.CTkFrame(
-            cuerpo, fg_color=RA_VISTA_TARJETA, corner_radius=16,
+            fila_datos, fg_color=RA_VISTA_TARJETA, corner_radius=16,
             border_width=2, border_color=RA_VISTA_BORDE,
         )
-        tarjeta.pack(fill="both", expand=True)
-        _barra_degradada_fp(tarjeta, RA_VISTA_TARJETA, padx=12, pady=(10, 0))
+        tarjeta.pack(side="left", fill="both", expand=True)
         rejilla = ctk.CTkFrame(tarjeta, fg_color="transparent")
         rejilla.pack(fill="x", padx=18, pady=(6, 16))
         rejilla.grid_columnconfigure(1, weight=1)
+        self._animacion_lateral(fila_datos, tarjeta, "FP.gif", RA_VISTA_FONDO)
         filas = {}
 
         def poner(clave, fila, texto, control):
@@ -14565,12 +14896,12 @@ class AppSAPE(tk.Tk):
         previa = self.prueba_fp
         columnas = (
             ("selector", ""), ("prueba", "PRUEBA"), ("kv", "kV"),
-            ("modo", "MODO"), ("hv", "ENERGIZAR (HV)"),
-            ("ground", "GROUND"), ("guard", "GUARD"), ("ust", "UST"),
+            ("modo", "MODO DE\nPRUEBA"), ("hv", "ENERGIZAR\nHV"),
+            ("ground", "GROUND\nLV"), ("guard", "GUARD\nLV"), ("ust", "UST\nLV"),
             ("medicion", "MIDE"),
         )
         color_th = {
-            "prueba": "#334155", "kv": "#334155", "modo": FP_VISTA_VERDE_OSCURO,
+            "prueba": "#334155", "kv": "#334155", "modo": "#111111",
             "hv": "#111827", "ground": "#DC2626", "guard": "#2563EB",
             "ust": "#0891B2", "medicion": "#EA580C",
         }
@@ -14587,12 +14918,21 @@ class AppSAPE(tk.Tk):
             if "Segoe UI Black" in tkfont.families()
             else ("Segoe UI", 9, "bold")
         )
+        # Dos columnas: tabla de pruebas a la izquierda (ancho natural, con
+        # margen) y la animación del circuito equivalente a la derecha.
+        fila_pruebas = tk.Frame(cuerpo, bg=fondo)
+        fila_pruebas.pack(fill="both", expand=True, pady=(4, 4))
+        fila_pruebas.grid_columnconfigure(0, weight=0)
+        fila_pruebas.grid_columnconfigure(1, weight=1)
+        fila_pruebas.grid_rowconfigure(0, weight=1)
+        zona_gif = tk.Frame(fila_pruebas, bg=fondo)
+        zona_gif.grid(row=0, column=1, sticky="nsew")
         panel = ctk.CTkFrame(
-            cuerpo, fg_color="#FFFFFF", corner_radius=10,
+            fila_pruebas, fg_color="#FFFFFF", corner_radius=10,
             border_width=1, border_color="#E2E8F0",
         )
-        panel.pack(fill="x", pady=(4, 4))
-        _barra_degradada_fp(panel, "#FFFFFF", padx=10, pady=(8, 0))
+        panel.grid(row=0, column=0, sticky="new", padx=(0, 28))
+        self._animacion_lateral(zona_gif, None, "CIRCUITO_FP.gif", fondo)
 
         tabla = tk.Frame(panel, bg="#FFFFFF")
         tabla.pack(fill="x")
@@ -14630,6 +14970,8 @@ class AppSAPE(tk.Tk):
                 marco.configure(bg=fondo_fila)
             for etiqueta in fila["etiquetas"]:
                 etiqueta.configure(bg=fondo_fila)
+                for pieza in etiqueta.winfo_children():
+                    pieza.configure(bg=fondo_fila)
             dibujar_led(
                 fila["led"], elegido, fondo_fila,
                 punto_visible["on"] if elegido else True,
@@ -14733,10 +15075,21 @@ class AppSAPE(tk.Tk):
                         marco, text=texto, bg="#FFFFFF", fg="#334155",
                         font=("Consolas", 12, "bold"), cursor="hand2",
                     )
+                elif clave == "modo" and texto == "GST-G":
+                    # "GST" en rojo y "-G" en azul: una etiqueta no admite dos
+                    # colores, así que se usan dos piezas dentro de un marco.
+                    etiqueta = tk.Frame(marco, bg="#FFFFFF", cursor="hand2")
+                    for parte, color_parte in (("GST", "#DC2626"), ("-G", "#2563EB")):
+                        pieza = tk.Label(
+                            etiqueta, text=parte, bg="#FFFFFF", fg=color_parte,
+                            font=("Consolas", 11, "bold"), cursor="hand2",
+                        )
+                        pieza.pack(side="left")
+                        pieza.bind("<Button-1>", elegir)
                 elif clave == "modo":
                     etiqueta = tk.Label(
                         marco, text=texto, bg="#FFFFFF",
-                        fg=FP_VISTA_VERDE_OSCURO,
+                        fg={"GST": "#DC2626", "GST-G": "#2563EB", "UST": "#0891B2"}.get(texto, "#111111"),
                         font=("Consolas", 11, "bold"), cursor="hand2",
                     )
                 else:
@@ -14801,7 +15154,7 @@ class AppSAPE(tk.Tk):
         prueba = self.prueba_fp
         if not prueba:
             return "No hay prueba especificada."
-        ruta = r"c:\Users\LapOne MX\Documents\Programacion Modo JEDI\S. A. P. E"
+        ruta = str(Path(__file__).resolve().parent)
         if ruta not in sys.path:
             sys.path.insert(0, ruta)
         import SAPE_1 as sape1
@@ -15014,24 +15367,8 @@ class AppSAPE(tk.Tk):
                 )
                 badge.grid(row=fila, column=0, sticky="w", pady=6, padx=(0, 14))
 
-                def al_fase(
-                    fase, badge=badge, color=color, es_medida=modo == "mide",
-                ):
-                    try:
-                        if not badge.winfo_exists():
-                            return
-                    except tk.TclError:
-                        return
-                    apagado = (
-                        fase is None if es_medida
-                        else fase == "CONEXIONES_OFF"
-                    )
-                    if apagado:
-                        badge.configure(fg_color="#ECFDF5", text_color=color)
-                    else:
-                        badge.configure(fg_color=color, text_color="#FFFFFF")
-
-                oyentes.append(al_fase)
+                # Las pastillas de la leyenda son fijas: en FP solo parpadea
+                # el texto dentro del diagrama.
                 tk.Label(
                     leyenda, text=descripcion, bg="#FFFFFF", fg="#334155",
                     font=("Segoe UI", 11), anchor="w", justify="left",
@@ -15944,10 +16281,10 @@ class AppSAPE(tk.Tk):
 
     def _visor_recurso_fp(
         self, padre, resaltado, titulo, medida, fondo="#FFFFFF",
-        boton="Cerrar",
+        boton="Cerrar", contenedor=None,
     ):
         """Ventana de recurso con encabezado, cuerpo con barra y pie."""
-        visor = tk.Toplevel(padre)
+        visor = _nuevo_visor(padre, contenedor)
         visor.title(f"{resaltado}  {titulo}".strip())
         visor.configure(bg=fondo)
         visor.geometry(medida)
@@ -15985,15 +16322,16 @@ class AppSAPE(tk.Tk):
         ).pack(side="right", padx=30, pady=12)
         cuerpo = ctk.CTkScrollableFrame(visor, fg_color=fondo)
         cuerpo.pack(fill="both", expand=True, padx=16, pady=10)
-        visor.deiconify()
+        if isinstance(visor, tk.Toplevel):
+            visor.deiconify()
         visor.lift()
         visor.focus_force()
         return visor, cuerpo
 
-    def mostrar_modos_fp(self, padre):
+    def mostrar_modos_fp(self, padre, contenedor=None):
         visor, cuerpo = self._visor_recurso_fp(
             padre, "ℹ", "Guía de Modos de Prueba", "720x780",
-            boton="Entendido",
+            boton="Entendido", contenedor=contenedor,
         )
         tk.Label(
             cuerpo, text="MODOS BÁSICOS DE PRUEBA (ST-CT-002, 3.6)",
@@ -16085,10 +16423,10 @@ class AppSAPE(tk.Tk):
         ).pack(side="left", fill="x", expand=True, padx=12, pady=10)
         return visor
 
-    def mostrar_anexo_b_fp(self, padre):
+    def mostrar_anexo_b_fp(self, padre, contenedor=None):
         visor, cuerpo = self._visor_recurso_fp(
             padre, "ANEXO B", "Operación de los Equipos de Medición",
-            "860x780",
+            "860x780", contenedor=contenedor,
         )
         alerta = tk.Frame(
             cuerpo, bg="#FFFBEB",
@@ -16320,9 +16658,9 @@ class AppSAPE(tk.Tk):
         )
         return visor
 
-    def mostrar_anexo_c_fp(self, padre):
+    def mostrar_anexo_c_fp(self, padre, contenedor=None):
         """Anexo C de FP: resumen del procedimiento ST-CT-002, tal como viene en el documento."""
-        visor = tk.Toplevel(padre)
+        visor = _nuevo_visor(padre, contenedor)
         visor.title("ANEXO C  Resumen de procedimiento — ST-CT-002")
         visor.configure(bg="#FFFFFF")
         visor.geometry("860x900")
@@ -16651,18 +16989,22 @@ class AppSAPE(tk.Tk):
         )
         return visor
 
-    def mostrar_anexo_a_fp(self, padre):
-        visor = tk.Toplevel(padre)
-        visor.title("ANEXO A  Formatos de Prueba — Factor de Potencia")
-        visor.configure(bg="#F4F6F8")
-        visor.geometry("1180x800")
-        visor.minsize(980, 640)
-        visor.transient(padre)
-        barra_sup = tk.Frame(visor, bg="#1E293B")
+    def mostrar_anexo_a_fp(self, padre, contenedor=None):
+        if contenedor is None:
+            visor = tk.Toplevel(padre)
+            visor.title("ANEXO A  Formatos de Prueba — Factor de Potencia")
+            visor.configure(bg=IEXC_FONDO)
+            visor.geometry("1180x800")
+            visor.minsize(980, 640)
+            visor.transient(padre)
+        else:
+            visor = contenedor
+        # Barra de herramientas clara, sin banda oscura.
+        barra_sup = tk.Frame(visor, bg=IEXC_FONDO)
         barra_sup.pack(fill="x")
         tk.Label(
             barra_sup, text="Formatos de Prueba - Anexo A",
-            bg="#1E293B", fg="#FFFFFF", font=("Segoe UI", 15, "bold"),
+            bg=IEXC_FONDO, fg="#1E293B", font=("Segoe UI", 15, "bold"),
         ).pack(side="left", padx=20, pady=14)
         contenido = ctk.CTkScrollableFrame(visor, fg_color="#FFFFFF")
         contenido.pack(fill="both", expand=True, padx=18, pady=18)
@@ -16680,8 +17022,12 @@ class AppSAPE(tk.Tk):
                 marco, text=texto, bg="#FFFFFF", fg="#64748B",
                 font=("Segoe UI", 9, "bold"), anchor="w",
             ).pack(fill="x", pady=(0, 4))
-            entrada = ctk.CTkEntry(marco, textvariable=variable, height=30)
-            entrada.pack(fill="x")
+            # Campo con borde sólido, igual que en IEXC.
+            entrada = tk.Entry(
+                marco, textvariable=variable, bg="#FFFFFF", fg="#1E293B",
+                relief="solid", bd=1, font=("Segoe UI", 10),
+            )
+            entrada.pack(fill="x", ipady=4)
             return entrada
 
         def grupo_combo(padre_g, texto, variable, valores, fila, columna):
@@ -16712,6 +17058,9 @@ class AppSAPE(tk.Tk):
             ).pack(fill="x", padx=15, pady=(12, 2))
 
         def titulo_formato(texto, clave):
+            _cabecera_titulo_anexo(
+                contenido, "Factor de Potencia al Aislamiento", clave,
+            )
             marco_logo = tk.Frame(contenido, bg="#FFFFFF", height=100)
             marco_logo.pack(fill="x", padx=15, pady=(14, 2))
             marco_logo.pack_propagate(False)
@@ -16725,7 +17074,7 @@ class AppSAPE(tk.Tk):
                 font=("Consolas", 10, "bold"), anchor="nw", justify="left",
             ).place(x=0, y=0)
             foto_sape = _imagen_sape_ascii(
-                tam=9, fondo="#FFFFFF", color="#1E293B",
+                tam=9, fondo="#FFFFFF", color=FP_VISTA_VERDE,
             )
             etiqueta_sape = ctk.CTkLabel(
                 marco_logo, text="", image=foto_sape, fg_color="#FFFFFF",
@@ -16735,8 +17084,8 @@ class AppSAPE(tk.Tk):
             fila_titulo = tk.Frame(contenido, bg="#FFFFFF")
             fila_titulo.pack(fill="x", padx=15, pady=(2, 10))
             tk.Label(
-                fila_titulo, text=clave, bg=FP_VISTA_PASTEL,
-                fg=FP_VISTA_VERDE_OSCURO, font=("Consolas", 12, "bold"),
+                fila_titulo, text=clave, bg="#FEE2E2",
+                fg="#991B1B", font=("Consolas", 12, "bold"),
                 padx=10, pady=3,
             ).pack(side="left")
             tk.Label(
@@ -17816,14 +18165,12 @@ def _dibujar_esquema_fp(
     )
 
     def trazo(x1, y1, x2, y2, medido=False, grosor=None):
-        item = lienzo.create_line(
+        # Solo el texto de la medida parpadea; el trazo queda en naranja fijo.
+        return lienzo.create_line(
             x1, y1, x2, y2,
             fill=FP_VISTA_MEDICION if medido else verde,
             width=grosor or (4 if medido else 2), capstyle="round",
         )
-        if medido:
-            parpadeo.append(item)
-        return item
 
     for elemento in topo["elementos"]:
         tipo = elemento[0]
@@ -17855,13 +18202,11 @@ def _dibujar_esquema_fp(
                     x1 + (x2 - x1) * t - uy * desvio,
                     y1 + (y2 - y1) * t + ux * desvio,
                 ]
-            item = lienzo.create_line(
+            lienzo.create_line(
                 *coords, smooth=True,
                 fill=FP_VISTA_MEDICION if medido else verde,
                 width=4 if medido else 2,
             )
-            if medido:
-                parpadeo.append(item)
         elif tipo == "cap":
             _t, etiqueta, a, b = elemento
             (x1, y1), (x2, y2) = px(a), px(b)
@@ -17923,11 +18268,8 @@ def _dibujar_esquema_fp(
                 lienzo.itemconfigure(
                     item, fill=FP_VISTA_MEDICION if encendido else fondo,
                 )
-            # CONEXIONES: cada terminal con cable alterna relleno y contorno.
-            for caja_nodo, rotulo_nodo, color in roles_parpadeo:
-                lienzo.itemconfigure(
-                    caja_nodo, fill=color if encendido else "#FFFFFF",
-                )
+            # CONEXIONES: solo el texto de cada rol parpadea; la caja queda fija.
+            for _caja_nodo, rotulo_nodo, color in roles_parpadeo:
                 lienzo.itemconfigure(
                     rotulo_nodo, fill="#FFFFFF" if encendido else color,
                 )
@@ -17943,6 +18285,70 @@ def _dibujar_esquema_fp(
     if parpadeo or roles_parpadeo:
         lienzo.after(450, parpadear)
     return lienzo
+
+
+class _VisorEmbebido(tk.Frame):
+    """Se usa como un Toplevel, pero vive dentro de la ventana del módulo.
+    Al cerrarse vuelve a mostrar el paso que estaba abierto."""
+
+    def __init__(self, contenedor):
+        super().__init__(contenedor, bg=IEXC_FONDO)
+        self.pack(fill="both", expand=True)
+
+    def title(self, *_args, **_kwargs):
+        return None
+
+    def geometry(self, *_args, **_kwargs):
+        return None
+
+    def minsize(self, *_args, **_kwargs):
+        return None
+
+    def transient(self, *_args, **_kwargs):
+        return None
+
+    def destroy(self):
+        maestro = self.master
+        super().destroy()
+        if maestro is not None and not getattr(maestro, "_limpiando", False):
+            restaurar = getattr(maestro, "_restaurar_pasos", None)
+            if restaurar is not None:
+                restaurar()
+
+
+def _nuevo_visor(padre, contenedor=None, titulo=None, geometria=None, minimo=None):
+    """Toplevel si el recurso abre en ventana aparte; si no, dentro del módulo."""
+    if contenedor is not None:
+        return _VisorEmbebido(contenedor)
+    visor = tk.Toplevel(padre)
+    if titulo:
+        visor.title(titulo)
+    if geometria:
+        visor.geometry(geometria)
+    if minimo:
+        visor.minsize(*minimo)
+    visor.transient(padre)
+    return visor
+
+
+def _cabecera_titulo_anexo(padre, modulo, norma):
+    """Encabezado del Anexo A igual que en IEXC: nombre grande, pastilla de
+    modo, registro según la norma y filo de arcoíris."""
+    fila = tk.Frame(padre, bg="#FFFFFF")
+    fila.pack(fill="x", padx=15, pady=(14, 0))
+    tk.Label(
+        fila, text=modulo, bg="#FFFFFF", fg="#1A202C",
+        font=("Segoe UI", 28, "bold"), anchor="w",
+    ).pack(side="left")
+    tk.Label(
+        fila, text="Modo Diagnóstico", bg="#FEE2E2", fg="#991B1B",
+        font=("Consolas", 10, "bold"), padx=10, pady=3,
+    ).pack(side="left", padx=(12, 0))
+    tk.Label(
+        padre, text=f"Registro de la prueba según {norma}.", bg="#FFFFFF",
+        fg="#596573", font=("Segoe UI", 10), anchor="w",
+    ).pack(fill="x", padx=15, pady=(4, 0))
+    _barra_degradada_fp(padre, "#FFFFFF", padx=15, pady=(10, 0))
 
 
 def _barra_degradada_fp(padre, fondo, **empaque):
@@ -18042,7 +18448,7 @@ IEXC_AZUL = "#DC2626"  # (nombre histórico: ahora es el rojo del módulo)
 IEXC_AZUL_OSCURO = "#7F1D1D"
 IEXC_AZUL_CLARO = "#FCA5A5"
 IEXC_FONDO = "#F5F2EB"  # mismo fondo crema que RA, FP y TTR
-# Método UST (ST-CT-003, 3.4): conexión energizada a 10 kV en azul y bornes flotados en rojo.
+# Método UST (ST-CT-003, 3.4): energizado a 10 kV en negro, medición en azul, flotados en rojo y aterrizado en verde.
 IEXC_UST_AZUL = "#2563EB"
 IEXC_FLOTADO_ROJO = "#DC2626"
 IEXC_TEXTO = "#1A202C"
@@ -18143,6 +18549,85 @@ def _sub_iexc(texto):
 RUTA_LECTURAS_IEXC = Path(__file__).with_name("lecturas_iexc.json")
 
 
+def _fuente_orbitron_pil(tam):
+    """Orbitron Bold (la de IEXC) para PIL; si no está, Consolas negrita."""
+    from PIL import ImageFont
+    try:
+        fuente = ImageFont.truetype(str(Path(__file__).with_name("fonts") / "Orbitron.ttf"), tam)
+        fuente.set_variation_by_name("Bold")
+        return fuente
+    except Exception:
+        return ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", tam)
+
+
+def _etiqueta_conexion_anexo_ra(padre, prueba):
+    """Medición en naranja y (L, T, G) con L rojo, T negro y G azul, como en el ST-CT-001."""
+    # Consolas es monoespaciada y cada pieza tiene ancho fijo en caracteres,
+    # así las columnas (, L=, T=, G= quedan alineadas entre pruebas.
+    fuente = ("Consolas", 9, "bold")
+    marco = tk.Frame(padre, bg="#FFFFFF")
+    interior = tk.Frame(marco, bg="#FFFFFF")
+    interior.pack(anchor="w", padx=8, pady=7)
+    piezas = [
+        (prueba["medicion"], "#EA580C", 11),
+        ("(", "#1E293B", 2),
+        (f"L={prueba['linea']}", "#DC2626", 8),
+        (f"T={prueba['tierra']}", "#111111", 10),
+        (f"G={prueba['guarda']}", "#2563EB", 10),
+        (")", "#1E293B", 1),
+    ]
+    for columna, (texto, color, ancho) in enumerate(piezas):
+        tk.Label(
+            interior, text=texto, bg="#FFFFFF", fg=color, font=fuente,
+            width=ancho, anchor="w",
+        ).grid(row=0, column=columna, sticky="w")
+    return marco
+
+
+def _pastilla_redonda(texto, fondo, tinta, borde, radio=6, tam=13, padx=None, pady=None):
+    """Pastilla con esquinas redondeadas, como imagen con transparencia."""
+    from PIL import Image, ImageDraw, ImageFont, ImageTk
+    esc = 3
+    try:
+        f_base = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", tam * esc)
+    except Exception:
+        f_base = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", tam * esc)
+    caja = ImageDraw.Draw(Image.new("RGB", (1, 1))).textbbox((0, 0), texto, font=f_base)
+    padx = (tam * 3 // 4) if padx is None else padx
+    pady = (tam // 3) if pady is None else pady
+    ancho = caja[2] - caja[0] + 2 * padx * esc
+    alto = caja[3] - caja[1] + 2 * pady * esc
+    img = Image.new("RGBA", (ancho, alto), (0, 0, 0, 0))
+    dib = ImageDraw.Draw(img)
+    dib.rounded_rectangle(
+        (0, 0, ancho - 1, alto - 1), radius=radio * esc, fill=fondo,
+        outline=borde, width=esc,
+    )
+    dib.text(
+        ((ancho - (caja[2] - caja[0])) / 2 - caja[0],
+         (alto - (caja[3] - caja[1])) / 2 - caja[1]),
+        texto, font=f_base, fill=tinta,
+    )
+    img = img.resize((ancho // esc, alto // esc), Image.LANCZOS)
+    return ImageTk.PhotoImage(img)
+
+
+def _subtitulo_orbitron(texto, color, ancho_max=288, tam=11):
+    """Subtítulo lateral en Orbitron, como 'CORRIENTE DE EXCITACIÓN' de IEXC.
+    Reduce el tamaño si el texto no cabe en el panel lateral."""
+    from PIL import Image, ImageDraw, ImageTk
+    sonda = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    while True:
+        fuente = _fuente_orbitron_pil(tam)
+        caja = sonda.textbbox((0, 0), texto, font=fuente)
+        if caja[2] - caja[0] <= ancho_max or tam <= 7:
+            break
+        tam -= 1
+    imagen = Image.new("RGB", (caja[2] - caja[0] + 4, caja[3] - caja[1] + 2), (0, 0, 0))
+    ImageDraw.Draw(imagen).text((2 - caja[0], -caja[1]), texto, font=fuente, fill=color)
+    return ImageTk.PhotoImage(imagen)
+
+
 def _logo_neon_iexc(texto, tam=16, marco=True):
     """Texto en neón cian dentro de una imagen, como los logos de RA y TTR."""
     from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageTk
@@ -18165,6 +18650,74 @@ def _logo_neon_iexc(texto, tam=16, marco=True):
     dibujo.text(xy, texto, font=fuente, fill=(0, 255, 255))
     if marco:
         dibujo.rounded_rectangle((0, 0, ancho - 1, alto - 1), radius=4, outline=(42, 49, 58))
+    return ImageTk.PhotoImage(imagen)
+
+
+def _tabla_taps_pil():
+    """Tabla de 5 taps con relación de transformación para TTR paso 01."""
+    from PIL import Image, ImageDraw, ImageFont, ImageTk
+
+    datos_taps = [
+        ("1", "-10%", "0.909", "200V", (220, 70, 70)),     # Rojo
+        ("2", "-5%", "0.952", "210V", (220, 100, 70)),     # Naranja
+        ("3", "0%", "1.000", "220V", (100, 150, 220)),     # Azul (nominal)
+        ("4", "+5%", "1.053", "232V", (100, 180, 100)),    # Verde
+        ("5", "+10%", "1.111", "244V", (100, 180, 100)),   # Verde
+    ]
+
+    fuente_encabezado = ImageFont.truetype(r"C:\Windows\Fonts\consolas.ttf", 11)
+    fuente_bold = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 11)
+    fuente_datos = ImageFont.truetype(r"C:\Windows\Fonts\consolas.ttf", 10)
+
+    ancho = 460
+    alto_encab = 32
+    alto_fila = 32
+    alto_total = alto_encab + (len(datos_taps) * alto_fila) + 10
+
+    imagen = Image.new("RGB", (ancho, alto_total), (248, 250, 252))
+    dibujo = ImageDraw.Draw(imagen)
+
+    # Encabezado
+    encab_y = 0
+    dibujo.rectangle((0, encab_y, ancho, encab_y + alto_encab), fill=(241, 245, 249), outline=(209, 213, 219), width=1)
+    dibujo.text((15, encab_y + 8), "TAP", font=fuente_encabezado, fill=(51, 65, 85))
+    dibujo.text((80, encab_y + 8), "Posición", font=fuente_encabezado, fill=(51, 65, 85))
+    dibujo.text((200, encab_y + 8), "Relación", font=fuente_encabezado, fill=(51, 65, 85))
+    dibujo.text((340, encab_y + 8), "Voltaje", font=fuente_encabezado, fill=(51, 65, 85))
+
+    # Separadores verticales
+    dibujo.line((60, encab_y, 60, alto_total), fill=(209, 213, 219), width=1)
+    dibujo.line((180, encab_y, 180, alto_total), fill=(209, 213, 219), width=1)
+    dibujo.line((310, encab_y, 310, alto_total), fill=(209, 213, 219), width=1)
+
+    # Filas de datos
+    for idx, (tap, pos, rel, volt, color) in enumerate(datos_taps):
+        y = encab_y + alto_encab + (idx * alto_fila)
+
+        # Fondo alterno
+        if idx % 2 == 1:
+            dibujo.rectangle((0, y, ancho, y + alto_fila), fill=(240, 243, 246))
+
+        # Borde inferior
+        dibujo.line((0, y + alto_fila, ancho, y + alto_fila), fill=(209, 213, 219), width=1)
+
+        # Contenido
+        # TAP (con color de punto)
+        dibujo.ellipse((18, y + 12, 26, y + 20), fill=color)
+        dibujo.text((33, y + 7), tap, font=fuente_bold, fill=(51, 65, 85))
+
+        # Posición
+        dibujo.text((85, y + 7), pos, font=fuente_datos, fill=(51, 65, 85))
+
+        # Relación (con highlight si es nominal)
+        if tap == "3":
+            dibujo.text((215, y + 7), rel, font=fuente_bold, fill=(59, 130, 246))
+        else:
+            dibujo.text((215, y + 7), rel, font=fuente_datos, fill=(51, 65, 85))
+
+        # Voltaje
+        dibujo.text((345, y + 7), volt, font=fuente_datos, fill=(51, 65, 85))
+
     return ImageTk.PhotoImage(imagen)
 
 
@@ -18388,6 +18941,7 @@ def _armar_iexc(ventana):
             pass
 
     ventana.bind("<MouseWheel>", rueda_iexc)
+    ventana._fotos_titulos = []
 
     def titulo_lateral(texto_titulo):
         from PIL import Image, ImageDraw, ImageFont, ImageTk
@@ -18406,7 +18960,7 @@ def _armar_iexc(ventana):
         img = Image.new("RGB", (w, h), (0, 0, 0))
         ImageDraw.Draw(img).text((-bbox[0] + 2, -bbox[1]), texto_titulo, font=fuente, fill=color)
         foto = ImageTk.PhotoImage(img)
-        ventana._foto_titulo = foto if "EXCITACIÓN" in texto_titulo else (ventana._foto_titulo if hasattr(ventana, '_foto_titulo') else foto)
+        ventana._fotos_titulos.append(foto)
         tk.Label(fila, image=foto, bg="#000000", bd=0).pack(side="left")
 
     titulo_lateral("PROCESO DE PRUEBA")
@@ -18416,10 +18970,11 @@ def _armar_iexc(ventana):
             marca=marca, tema="rojo", fondo="#000000",
         ))
     titulo_lateral("RECURSOS")
+    botones_anexo = {}
     for marca, nombre in IEXC_ANEXOS:
-        _boton_menu_ra(
+        botones_anexo[marca] = _boton_menu_ra(
             panel, nombre, lambda m=marca: mostrar(m),
-            marca=marca, tema="rojo", fondo="#000000",
+            marca=marca, tema="cyan", tema_reposo="rojo", fondo="#000000",
         )
 
     # ── Contenido de cada paso ───────────────────────────────────────────
@@ -18494,8 +19049,34 @@ def _armar_iexc(ventana):
             "mva", "kv_at", "kv_bt", "pz", "taps", "kv_prueba", "fecha",
             "temp_ambiente", "humedad", "temp_aceite", "temp_devanado",
         }
-        formulario = tk.Frame(cuerpo, bg=IEXC_FONDO)
-        formulario.pack(anchor="w", fill="x")
+        # Fila: formulario a la izquierda y el GIF en su propia columna, así nunca se enciman.
+        fila_form = tk.Frame(cuerpo, bg=IEXC_FONDO)
+        fila_form.pack(anchor="nw", fill="x")
+        fila_form.columnconfigure(1, weight=1)
+        formulario = tk.Frame(fila_form, bg=IEXC_FONDO)
+        formulario.grid(row=0, column=0, sticky="nw")
+        # Animación IEXC.gif (sobreexcitación), centrada en el espacio libre a la derecha del formulario.
+        try:
+            from PIL import Image as _ImagenRef, ImageTk as _ImagenTkRef, ImageSequence as _Secuencia
+            _gif = _ImagenRef.open(Path(__file__).with_name("imagenes sape") / "IEXC.gif")
+            _cuadros, _duraciones = [], []
+            for _cuadro in _Secuencia.Iterator(_gif):
+                _cuadros.append(_ImagenTkRef.PhotoImage(_cuadro.convert("RGB")))
+                _duraciones.append(max(40, int(_cuadro.info.get("duration", 100))))
+            _etiqueta_gif = tk.Label(fila_form, image=_cuadros[0], bg=IEXC_FONDO, bd=0)
+            _etiqueta_gif.grid(row=0, column=1, sticky="")
+            _etiqueta_gif._cuadros = _cuadros
+
+            def _avanzar_gif(indice=0):
+                try:
+                    _etiqueta_gif.configure(image=_cuadros[indice])
+                    _etiqueta_gif.after(_duraciones[indice], _avanzar_gif, (indice + 1) % len(_cuadros))
+                except tk.TclError:
+                    pass  # La pantalla se cerró o cambió de paso.
+
+            _avanzar_gif()
+        except Exception:
+            pass
         cadena = []
         fila = 0
         for titulo_sec, campos in secciones:
@@ -18609,33 +19190,52 @@ def _armar_iexc(ventana):
         tipos = ("Directa", "Inversa") if medicion == "Ambas" else (medicion,)
         todas = pares()
         hay_aterrizadas = any(par_[0][5] != "—" for par_ in todas)
-        color_linea = "#8A8F98"
-        marco = tk.Frame(cuerpo, bg=color_linea)
-        marco.pack(anchor="w", pady=(14, 6))
-        encabezados = ["Fase", "Tipo de\nmedición", "Terminal Energizada\nHV",
-                       "Terminal de\nmedición", "Terminales\nflotadas"]
+        cabecera_bloque = tk.Frame(cuerpo, bg="#FFFFFF", highlightbackground="#CBD5E1", highlightthickness=1)
+        cabecera_bloque.pack(fill="x", pady=(14, 0))
+        tk.Label(
+            cabecera_bloque, text="\u25CF  CONFIGURACI\u00d3N DE TERMINALES Y FASES",
+            bg="#FFFFFF", fg="#475569", font=("Segoe UI", 10, "bold"), anchor="w",
+            padx=14, pady=10,
+        ).pack(fill="x")
+        marco = tk.Frame(cabecera_bloque, bg="#FFFFFF")
+        marco.pack(fill="x", padx=0, pady=0)
+        encabezados = ["FASE", "TIPO DE\nMEDICI\u00d3N", "TERMINAL ENERGIZADA\nHV",
+                       "TERMINAL DE\nMEDICI\u00d3N UST", "TERMINALES\nFLOTADAS"]
         if hay_aterrizadas:
-            encabezados.append("Terminales\naterrizadas")
-        encabezados.append("Corriente de\nexcitación medida\n(Ie)")
+            encabezados.append("TERMINALES\nATERRIZADAS")
+        encabezados.append("CORRIENTE DE EXCITACI\u00d3N\n(IE)")
+        ncols = len(encabezados)
         for col, enc in enumerate(encabezados):
             tk.Label(
-                marco, text=enc, bg="#CFCFCF", fg="#111111",
-                font=("Segoe UI", 10, "bold"), justify="center", padx=14, pady=8,
-            ).grid(row=0, column=col, sticky="nsew", padx=1, pady=1)
+                marco, text=enc, bg="#F1F5F9", fg="#475569",
+                font=("Segoe UI", 9, "bold"), justify="center", padx=14, pady=10,
+            ).grid(row=0, column=col, sticky="nsew")
+            # Las columnas de datos se reparten el ancho de la ventana.
+            marco.grid_columnconfigure(col, weight=1 if col >= 2 else 0)
+        tk.Frame(marco, bg="#E2E8F0", height=1).grid(
+            row=1, column=0, columnspan=ncols, sticky="ew",
+        )
 
         celdas = {}
+        fases = {}
+        radios = {}
         estado_parpadeo = {"fase": 0.0}
+        ultima = ncols - 1
 
         def resaltar(_evento=None):
             elegido = par_actual()
-            for i, widgets in celdas.items():
-                for w in widgets:
-                    if i == elegido:
-                        fase = (estado_parpadeo["fase"] % 1.0)
-                        fondo_fila = "#FEE2E2" if fase < 0.5 else "#FFFFFF"
-                    else:
-                        fondo_fila = "#FFFFFF"
-                    w.configure(bg=fondo_fila)
+            pulso = estado_parpadeo["fase"] % 1.0
+            for i in range(len(todas)):
+                activo = i == elegido
+                fondo_fila = ("#FEE2E2" if pulso < 0.5 else "#FEF2F2") if activo else "#FFFFFF"
+                for w in celdas.get(i, []):
+                    if not getattr(w, "_chip", False):
+                        w.configure(bg=fondo_fila)
+                for marco_fase, barra_fase in fases.get(i, []):
+                    marco_fase.configure(bg=fondo_fila)
+                    barra_fase.configure(bg="#DC2626" if activo else fondo_fila)
+                for radio in radios.get(i, []):
+                    radio.configure(bg_color=fondo_fila)
 
         def latir_fila():
             try:
@@ -18650,45 +19250,97 @@ def _armar_iexc(ventana):
             seleccion.set(i)
             resaltar()
 
+        def texto_vertical(texto):
+            from PIL import Image, ImageDraw, ImageFont, ImageTk
+            fuente_v = ImageFont.truetype(r"C:\Windows\Fonts\consolab.ttf", 12)
+            caja = ImageDraw.Draw(Image.new("RGB", (1, 1))).textbbox((0, 0), texto, font=fuente_v)
+            img = Image.new("RGB", (caja[2] - caja[0] + 8, caja[3] - caja[1] + 8), "#FFFFFF")
+            ImageDraw.Draw(img).text((4 - caja[0], 4 - caja[1]), texto, font=fuente_v, fill="#475569")
+            return ImageTk.PhotoImage(img.rotate(90, expand=True))
+
         latir_fila()
 
-        fila_tabla = 1
+        fila_tabla = 2
+        tipos_filas = []
+        total_filas = len(tipos) * len(todas)
+        contador = 0
         for tipo in tipos:
             inicio = fila_tabla
             for i, par_ in enumerate(todas):
                 prueba = par_[0] if tipo == "Directa" else par_[1]
-                celda_radio = tk.Frame(marco, bg="#FFFFFF")
-                celda_radio.grid(row=fila_tabla, column=0, sticky="nsew", padx=1, pady=1)
-                ctk.CTkRadioButton(
-                    celda_radio,
+                # Columna de fase: barra roja (activa) + radio.
+                marco_fase = tk.Frame(marco, bg="#FFFFFF")
+                marco_fase.grid(row=fila_tabla, column=0, sticky="nsew")
+                barra_fase = tk.Frame(marco_fase, bg="#FFFFFF", width=4)
+                barra_fase.pack(side="left", fill="y")
+                radio = ctk.CTkRadioButton(
+                    marco_fase,
                     text=f"Fase {chr(65 + i)}" if len(todas) > 1 else "Devanado",
                     variable=seleccion, value=i,
                     font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
-                    fg_color=IEXC_AZUL, hover_color=rojo_hover,
-                    radiobutton_width=18, radiobutton_height=18, width=104,
+                    fg_color="#DC2626", hover_color="#B91C1C", text_color="#0F172A",
+                    bg_color="#FFFFFF", border_color="#94A3B8",
+                    radiobutton_width=18, radiobutton_height=18,
                     command=resaltar,
-                ).pack(padx=8, pady=6)
+                )
+                radio.pack(side="left", padx=(12, 8), pady=10)
+                fases.setdefault(i, []).append((marco_fase, barra_fase))
+                radios.setdefault(i, []).append(radio)
                 valores = [prueba[1], prueba[2], prueba[4]]
                 if hay_aterrizadas:
                     valores.append(prueba[5])
                 valores.append(prueba[3])
                 widgets_fila = celdas.setdefault(i, [])
+                widgets_fila.append(marco_fase)
                 for col, valor in enumerate(valores, start=2):
-                    # Terminal HV que se energiza en azul bold; terminales flotadas en rojo.
-                    tinta = IEXC_UST_AZUL if col == 2 else (IEXC_FLOTADO_ROJO if col == 4 else "#111111")
-                    celda = tk.Label(
-                        marco, text=_sub_iexc(valor), bg="#FFFFFF", fg=tinta,
-                        font=("Segoe UI", 11, "bold" if col in (2, 4) else "normal"),
-                        padx=14, pady=8, cursor="hand2",
-                    )
-                    celda.grid(row=fila_tabla, column=col, sticky="nsew", padx=1, pady=1)
+                    if col in (2, 3, ultima):
+                        if col == 2:
+                            pastilla_args = ("#E2E8F0", "#000000", "#94A3B8")
+                        elif col == 3:
+                            pastilla_args = ("#E0F2FE", "#0369A1", "#7DD3FC")
+                        else:
+                            pastilla_args = ("#FEE2E2", "#B91C1C", "#FCA5A5")
+                        foto = _pastilla_redonda(_sub_iexc(valor), *pastilla_args)
+                        celda = tk.Label(marco, image=foto, bg="#FFFFFF", bd=0, cursor="hand2")
+                        celda._foto = foto
+                    else:
+                        estilo = (
+                            {"fg": "#DC2626"} if col == 4 else {"fg": "#475569"}
+                        )
+                        celda = tk.Label(
+                            marco, text=_sub_iexc(valor), bg="#FFFFFF", fg=estilo["fg"],
+                            font=("Consolas", 11, "bold"), padx=14, pady=8, cursor="hand2",
+                        )
+                    celda.grid(row=fila_tabla, column=col, sticky="nsew")
+                    celda._chip = False
                     celda.bind("<Button-1>", lambda _e, i=i: elegir(i))
                     widgets_fila.append(celda)
+                marco_fase.bind("<Button-1>", lambda _e, i=i: elegir(i))
+                ultima_fila_tipo = fila_tabla
                 fila_tabla += 1
-            tk.Label(
-                marco, text=tipo, bg="#FFFFFF", fg="#111111",
-                font=("Segoe UI", 11), padx=14,
-            ).grid(row=inicio, column=1, rowspan=len(todas), sticky="nsew", padx=1, pady=1)
+                contador += 1
+                if contador < total_filas:
+                    # Divisoria entre filas; entre Directa e Inversa, más gruesa.
+                    grosor = 2 if (tipo != tipos[-1] and i == len(todas) - 1) else 1
+                    if grosor == 2:
+                        tk.Frame(marco, bg="#CBD5E1", height=2).grid(
+                            row=fila_tabla, column=0, columnspan=ncols, sticky="ew",
+                        )
+                    else:
+                        tk.Frame(marco, bg="#E2E8F0", height=1).grid(
+                            row=fila_tabla, column=0, sticky="ew",
+                        )
+                        tk.Frame(marco, bg="#E2E8F0", height=1).grid(
+                            row=fila_tabla, column=2, columnspan=ncols - 2, sticky="ew",
+                        )
+                    fila_tabla += 1
+            foto_tipo = texto_vertical(tipo.upper())
+            tipo_lbl = tk.Label(marco, image=foto_tipo, bg="#FFFFFF")
+            tipo_lbl._foto = foto_tipo
+            tipo_lbl.grid(
+                row=inicio, column=1, rowspan=ultima_fila_tipo - inicio + 1,
+                sticky="nsew",
+            )
         resaltar()
 
         titulos_figura = {
@@ -18764,11 +19416,11 @@ def _armar_iexc(ventana):
         for i, terminal in enumerate(terminales):
             x = 760 * (i + 1) / (len(terminales) + 1)
             if terminal in energizan:
-                color, rotulo = IEXC_UST_AZUL, f"ENERGIZAR {kv} kV (HV)"
+                color, rotulo = "#0F172A", f"ENERGIZAR {kv} kV (HV)"
             elif terminal in miden:
-                color, rotulo = "#0F172A", "MEDIR Ie (LV roja)"
+                color, rotulo = IEXC_UST_AZUL, "MEDIR Ie (LV azul)"
             elif terminal in aterrizados:
-                color, rotulo = "#64748B", "ATERRIZADO (LV azul)"
+                color, rotulo = "#16A34A", "ATERRIZADO (LV verde)"
             else:
                 color, rotulo = IEXC_FLOTADO_ROJO, "FLOTADO"
             lienzo.create_line(x, 82, x, 150, fill=color, width=4)
@@ -18800,16 +19452,16 @@ def _armar_iexc(ventana):
             )
         lienzo.create_text(
             380, 448,
-            text="Terminal LV azul: aterrizar. Terminal LV roja: medición. X0*: aterrizar si el devanado de baja es estrella.",
+            text="Terminal LV verde: aterrizar. Terminal LV azul: medición. X0*: aterrizar si el devanado de baja es estrella.",
             fill=IEXC_GRIS, font=("Segoe UI", 9),
         )
         leyenda = tk.Frame(cuerpo, bg=IEXC_FONDO)
         leyenda.pack(anchor="w", pady=(8, 0))
         for color_l, texto_l in (
-            (IEXC_UST_AZUL, f"Energizado a {kv} kV (UST)"),
+            ("#0F172A", f"Energizado a {kv} kV (UST)"),
             (IEXC_FLOTADO_ROJO, "Bornes flotados"),
-            ("#0F172A", "Medición (LV roja)"),
-            ("#64748B", "Aterrizado (LV azul)"),
+            (IEXC_UST_AZUL, "Medición (LV azul)"),
+            ("#16A34A", "Aterrizado (LV verde)"),
         ):
             tk.Label(
                 leyenda, text="●", bg=IEXC_FONDO, fg=color_l, font=("Segoe UI", 14),
@@ -19182,6 +19834,8 @@ def _armar_iexc(ventana):
         activo = clave if isinstance(clave, int) else None
         for indice, boton in enumerate(botones, start=1):
             boton["aplicar"](indice == activo)
+        for marca_anexo, boton_anexo in botones_anexo.items():
+            boton_anexo["aplicar"](marca_anexo == clave)
         cuerpo = tk.Frame(interior, bg=IEXC_FONDO)
         cuerpo.pack(fill="both", expand=True, padx=28, pady=18)
         puerto.yview_moveto(0)
